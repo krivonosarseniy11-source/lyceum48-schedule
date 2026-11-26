@@ -51,6 +51,7 @@ function populateAnalysis(preferred=''){
 const formatMinute=m=>m===null?'—':String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 function renderAnalysis(){
  if(!data)return;const m=$('analysisMode').value,selected=$('analysisEntity').value,ls=data.lessons.filter(l=>S.matches(l,{mode:m,entity:selected}));
+ $('openAnalysisSchedule').disabled=!selected;
  analysisReport=Q.analyze(ls,S,T);const occupied=analysisReport.reduce((s,d)=>s+d.numbers.length,0),minutes=analysisReport.reduce((s,d)=>s+d.minutes,0),windows=analysisReport.reduce((s,d)=>s+d.windows.length,0),windowMinutes=analysisReport.reduce((s,d)=>s+d.windowMinutes,0),active=analysisReport.filter(d=>d.numbers.length),longest=Math.max(0,...analysisReport.map(d=>d.longest)),unknown=analysisReport.reduce((s,d)=>s+d.unknown,0);
  $('analysisContext').textContent=`${m==='class'?'Класс':m==='teacher'?'Учитель':'Кабинет'}: ${selected} · полная неделя · ${ls.length} записей`;
  const metrics=[[occupied,'занятых уроков'],[`${Math.floor(minutes/60)} ч ${minutes%60} мин`,'учебного времени'],[windows,'окон между уроками'],[windowMinutes,'минут в окнах по звонкам'],[longest,'уроков подряд · максимум'],[active.length,'учебных дней']];
@@ -64,6 +65,18 @@ function renderAnalysis(){
  $('analysisOverlaps').innerHTML=overlaps.length?overlaps.map(c=>`<button class="overlap-item" data-analysis-day="${c.day}" data-analysis-number="${c.number}"><strong>${S.DAYS[c.day]} · ${c.number} урок</strong><span>${esc(c.lessons.map(l=>`${l.class} · ${l.subject}`).join('; '))}</span></button>`).join(''):`<p class="tool-empty">${m==='class'?'Выберите учителя или кабинет для проверки совпадений между классами.':'Совпадений между разными классами не найдено.'}</p>`;
 }
 $('analysisMode').onchange=()=>populateAnalysis();$('analysisEntity').onchange=renderAnalysis;
+$('openAnalysisSchedule').onclick=()=>{
+ const selected=$('analysisEntity').value;
+ if(!data||!selected)return;
+ view='week';
+ openEntity($('analysisMode').value,selected);
+ const url=new URL(location.href);
+ url.hash='schedule';
+ history.replaceState(null,'',url);
+ const schedule=$('schedule');
+ schedule.focus({preventScroll:true});
+ schedule.scrollIntoView({block:'start'});
+};
 $('analyzeSelected').onclick=()=>{if(!data)return;$('analysisMode').value=mode;populateAnalysis(entity)};
 function openAnalysisLesson(e){const b=e.target.closest('[data-analysis-day]');if(!b||!data)return;clearFilters();mode=$('analysisMode').value;entity=$('analysisEntity').value;day=+b.dataset.analysisDay;view='day';if(b.dataset.analysisNumber){advanced.first=b.dataset.analysisNumber;advanced.last=b.dataset.analysisNumber;syncAdvancedUI()}populate();$('schedule').scrollIntoView({behavior:'smooth',block:'start'})}
 ['analysisHeatmap','analysisRows','analysisOverlaps'].forEach(id=>$(id).onclick=openAnalysisLesson);
