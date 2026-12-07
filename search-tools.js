@@ -4,13 +4,17 @@ let searchData=null,analysisData=null,analysisReport=[];
 let savedSearches=readLocal('savedSearches',[]);
 if(!Array.isArray(savedSearches))savedSearches=[];
 savedSearches=savedSearches.filter(s=>s&&typeof s.name==='string'&&s.name.length<=60&&typeof s.query==='string'&&s.query.length<4000).slice(0,10);
+function updateFilterCount(){
+ const count=Object.values(Q.params(advanced)).filter(Boolean).length+Number($('searchAll').checked)+Number(Boolean($('atTime').value));
+ $('advancedCount').textContent=count?'· '+count:'';
+}
 function syncAdvancedUI(){
  for(const [key,id] of Object.entries(advancedInputs)){
   const el=$(id),value=advanced[key];
   if(el.tagName==='SELECT'&&value&&![...el.options].some(o=>o.value===value))el.add(new Option(value,value));el.value=value;
  }
  $('filterDays').querySelectorAll('input').forEach(el=>el.checked=advanced.days.includes(+el.value));
- $('advancedCount').textContent=Q.active(advanced)?'· есть условия':'';
+ updateFilterCount();
  if(Q.active(advanced))$('advancedSearch').open=true;
  const reversedNumbers=advanced.first&&advanced.last&&+advanced.first>+advanced.last,reversedTime=advanced.start&&advanced.end&&advanced.start>=advanced.end;
  $('filterWarning').textContent=reversedNumbers?'Начальный номер урока больше конечного — результатов не будет.':reversedTime?'Начало диапазона должно быть раньше конца — результатов не будет.':'';
@@ -37,6 +41,7 @@ $('savedSearches').onclick=e=>{
 };
 function renderSearchTools(){
  if(!data)return;
+ updateFilterCount();
  if(searchData!==data){
   searchData=data;
   const sorted=values=>[...new Set(values)].sort((a,b)=>a.localeCompare(b,'ru',{numeric:true}));
