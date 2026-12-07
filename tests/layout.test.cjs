@@ -26,7 +26,7 @@ test('versioned application scripts and stylesheet match the offline shell',()=>
 });
 
 test('optional search controls live in one native disclosure',()=>{
- const start=html.indexOf('id="advancedSearch"');
+ const start=html.indexOf('<details id="advancedSearch"');
  const end=html.indexOf('class="status-row"',start);
  const block=html.slice(start,end);
  for(const id of ['filterTeacher','searchName','savedSearches','searchAll','atTime'])assert.ok(block.includes('id="'+id+'"'),id);
