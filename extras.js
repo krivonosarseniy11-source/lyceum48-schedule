@@ -12,11 +12,12 @@ function openEntity(newMode,newEntity){mode=newMode;entity=newEntity;clearFilter
 function renderExtras(all=filteredLessons()){
  if(!data)return;
  $('favorite').title='Сохранить '+selectedLabel();
- $('favorite').textContent=favorites.some(f=>f.mode===mode&&f.entity===entity)?'★ В избранном':'☆ В избранное';
+ const isFavorite=favorites.some(f=>f.mode===mode&&f.entity===entity);
+ $('favorite').textContent=isFavorite?'★ В избранном':'☆ В избранное';$('favorite').setAttribute('aria-pressed',String(isFavorite));
  $('favorites').innerHTML=favorites.map((f,i)=>`<div><button data-open-favorite="${i}">${esc(f.label)}</button><button data-remove-favorite="${i}" aria-label="Убрать ${esc(f.label)} из избранного">×</button></div>`).join('');
  $('myClass').textContent='★ '+(storage.get('myClass')||'Мой класс');
  const daily=all.filter(l=>l.day===day),p=T.dayPlan(daily),fmt=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
- $('dayPlan').innerHTML=view==='day'&&p?`<strong>${S.DAYS[day]}</strong><span>${fmt(p.start)}–${fmt(p.end)}</span><span>${p.count} ${plural(p.count,'урок','урока','уроков')} по звонкам</span><span>${p.minutes} мин занятий</span><span>${p.breaks} мин между занятиями</span>`:'';
+ $('dayPlan').innerHTML=view==='day'&&p?`<span>${fmt(p.start)}–${fmt(p.end)} МСК</span>${p.count!==daily.length?`<span>${p.count} ${plural(p.count,'урок','урока','уроков')} по звонкам</span>`:''}<span>${p.minutes} мин занятий</span><span>${p.breaks} мин между занятиями</span>`:'';
  renderRooms();
 }
 function renderLoadChart(all){
