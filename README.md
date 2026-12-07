@@ -151,3 +151,11 @@ CSV содержит режим, единицу, способ подсчёта �
 - Резервная копия дополнена событиями и сохранёнными сравнениями. Старый формат с отсутствующими новыми полями принимается. Импорт проверяет новые записи до записи в хранилище, объединяет события по ID и сравнения по ID / имени, сохраняя текущие при совпадениях. Лимиты — 2000 событий и 20 сохранённых сравнений.
 
 Проверки: модульные тесты интервалов, дубликатов и пропусков, схем событий и сравнений, совместимости старых копий и ICS; браузерные сценарии создания, редактирования, отмены удаления, импорта, открытия ссылки в новой вкладке, выгрузок, фильтра интервалов и мобильного / тёмного / автономного режимов.
+
+## Simplified workspace
+
+The primary screen shows the selected schedule. «Ещё» contains date shortcuts, favorites, density, printing, copying and exports. Subject selection and reset live with advanced filters. Supporting tools use native details/summary, with no disclosure storage.
+
+`revealTarget(element)` in app.js opens enclosing disclosures before feature code scrolls or focuses a target. Initial fragment links and hash changes use the same path. Keep this contract when adding cross-tool navigation.
+
+Verified locally: 51 Node tests; class/teacher/room, day/week and empty Saturday; 390px light/dark; lesson-to-task focus; analysis fragment; action menu Escape; filtered CSV download; saved schedule after offline reload. Calculations, source data and storage formats are unchanged.

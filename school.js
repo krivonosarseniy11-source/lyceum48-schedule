@@ -125,7 +125,7 @@ $('schoolPanel').addEventListener('click',e=>{
  const button=e.target.closest('[data-school-mode]');if(!button||!data)return;
  const m=button.dataset.schoolMode,name=button.dataset.schoolEntity;clearFilters();view='week';
  if(m==='school'){$('searchAll').checked=true}else if(m==='subject'){$('searchAll').checked=true;if($('schoolSplit').value==='combined'){initialSubject=schoolSnapshot.subjects.find(r=>r.name===name)?.lessons[0]?.subject||''}else $('search').value='"'+name.replace(/"/g,'')+'"'}else{mode=m;entity=name}
- if(button.dataset.schoolDay!==undefined){day=+button.dataset.schoolDay;view='day'}populate();$('schedule').scrollIntoView({behavior:'smooth',block:'start'});
+ if(button.dataset.schoolDay!==undefined){day=+button.dataset.schoolDay;view='day'}populate();revealTarget($('schedule')).scrollIntoView({behavior:'smooth',block:'start'});
 });
 $('schoolUnit').onchange=renderSchoolReport;$('schoolGrade').onchange=renderSchoolReport;
 $('schoolSplit').onchange=()=>{if(!data)return;schoolSnapshot=H.school(data,S,T,$('schoolSplit').value==='split');renderSchoolReport()};

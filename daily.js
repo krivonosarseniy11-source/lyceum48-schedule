@@ -29,12 +29,12 @@ $('commuteMinutes').oninput=()=>{renderDeparture();if($('commuteMinutes').value!
 $('dailyClass').onchange=()=>{storage.set('dailyClass',$('dailyClass').value);renderDaily()};
 document.querySelectorAll('[data-daily-period]').forEach(b=>b.onclick=()=>{dailyPeriod=b.dataset.dailyPeriod;renderDaily()});
 function openDailyDate(date,number=''){
- if(!date||!data)return;clearFilters();mode='class';entity=dailyClassName;day=D.weekday(date);view='day';if(number){advanced.first=String(number);advanced.last=String(number);syncAdvancedUI()}populate();$('schedule').scrollIntoView({behavior:'smooth',block:'start'});
+ if(!date||!data)return;clearFilters();mode='class';entity=dailyClassName;day=D.weekday(date);view='day';if(number){advanced.first=String(number);advanced.last=String(number);syncAdvancedUI()}populate();revealTarget($('schedule')).scrollIntoView({behavior:'smooth',block:'start'});
 }
 $('dailyOpen').onclick=()=>openDailyDate(dailyDate);
 $('dailyCopy').onclick=async()=>{if(!dailyLessons.length)return;const text=D.dayText(dailyClassName,dailyDate,dailyLessons,T.slot);try{await navigator.clipboard.writeText(text);toast('День скопирован — можно отправить в чат')}catch{download('расписание-'+dailyDate+'.txt',text,'text/plain;charset=utf-8');toast('Расписание дня сохранено в текстовый файл')}};
 function openDailyTasks(filter){
- if(!data)return;$('taskClass').value=dailyClassName;resetTaskForm();plannerSubjects();$('taskAllClasses').checked=false;$('taskFilter').value=filter;renderTasks();renderBag();$('plannerTitle').scrollIntoView({behavior:'smooth',block:'center'});
+ if(!data)return;$('taskClass').value=dailyClassName;resetTaskForm();plannerSubjects();$('taskAllClasses').checked=false;$('taskFilter').value=filter;renderTasks();renderBag();revealTarget($('plannerTitle')).scrollIntoView({behavior:'smooth',block:'center'});
 }
 function renderDailyTasks(){
  const tasks=homework.filter(t=>t.class===dailyClassName&&t.due===dailyDate&&!t.done).sort((a,b)=>(a.priority==='high'?-1:0)-(b.priority==='high'?-1:0)||a.subject.localeCompare(b.subject,'ru'));
@@ -45,7 +45,7 @@ function renderDailyTasks(){
 }
 $('dailyTasks').onchange=e=>{const id=e.target.dataset.dailyTask;if(!id)return;const task=homework.find(t=>t.id===id);if(task){task.done=e.target.checked;saveHomework();toast('Задание выполнено')}};
 $('dailyAllTasks').onclick=()=>openDailyTasks('open');$('dailyOverdue').onclick=()=>openDailyTasks('overdue');
-$('dailyBag').onclick=()=>{if(!dailyDate||!data)return;$('taskClass').value=dailyClassName;resetTaskForm();plannerSubjects();renderTasks();$('bagDate').value=dailyDate;renderBag();document.querySelector('.packing').open=true;document.querySelector('.packing').scrollIntoView({behavior:'smooth',block:'center'})};
+$('dailyBag').onclick=()=>{if(!dailyDate||!data)return;$('taskClass').value=dailyClassName;resetTaskForm();plannerSubjects();renderTasks();$('bagDate').value=dailyDate;renderBag();document.querySelector('.packing').open=true;revealTarget(document.querySelector('.packing')).scrollIntoView({behavior:'smooth',block:'center'})};
 function renderNextSubject(){
  const subject=$('nextSubjectSelect').value,lessons=dailyClassLessons.filter(l=>l.subject===subject),state=T.live(lessons);nextSubjectLesson=state.next;
  $('nextSubjectResult').textContent=(state.current.length?'Сейчас идёт этот предмет. ':'')+(state.next?`${new Date(state.next.date+'T12:00:00Z').toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})} · ${T.slot(state.next.lessons[0].number).label} · ${state.next.lessons.map(l=>l.room?'каб. '+l.room:'Кабинет не указан').join('; ')}`:'Следующий урок с известным временем не найден в учебном календаре.')+(lessons.some(l=>!T.slot(l.number))?' Есть уроки без времени — проверьте недельную таблицу.':'');
@@ -55,11 +55,8 @@ $('nextSubjectSelect').onchange=renderNextSubject;
 $('openNextSubject').onclick=()=>{if(nextSubjectLesson)openDailyDate(nextSubjectLesson.date,nextSubjectLesson.lessons[0].number)};
 $('schedule').addEventListener('click',e=>{
  const b=e.target.closest('[data-quick-task-class]');if(!b||!data)return;resetTaskForm();$('taskClass').value=b.dataset.quickTaskClass;plannerSubjects();$('taskSubject').value=b.dataset.quickTaskSubject;
- const date=P.nextDate(data.lessons.filter(l=>l.class===$('taskClass').value),$('taskSubject').value,T.clock().date,T.holiday);$('taskDue').value=date||T.clock().date;renderTasks();renderBag();$('taskText').focus();if(!date)toast('Следующий урок не найден — укажите срок задания');
+ const date=P.nextDate(data.lessons.filter(l=>l.class===$('taskClass').value),$('taskSubject').value,T.clock().date,T.holiday);$('taskDue').value=date||T.clock().date;renderTasks();renderBag();revealTarget($('taskText')).focus();if(!date)toast('Следующий урок не найден — укажите срок задания');
 });
 let dailyClockDate=T.clock().date;
 setInterval(()=>{const date=T.clock().date;if(date!==dailyClockDate){dailyClockDate=date;renderDaily()}else if(data&&$('nextSubject').open)renderNextSubject()},60000);
 renderDaily();
-// Keep anchor targets below the wrapping quick-navigation bar on narrow screens.
-const dailyNavigationObserver=new ResizeObserver(entries=>document.documentElement.style.setProperty('--quick-offset',Math.ceil(entries[0].target.getBoundingClientRect().height+12)+'px'));
-dailyNavigationObserver.observe(document.querySelector('.quick-actions'));

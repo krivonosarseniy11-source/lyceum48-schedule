@@ -33,3 +33,25 @@ test('optional search controls live in one native disclosure',()=>{
  assert.ok(block.includes('Фильтры и сохранённые поиски'));
  assert.equal((block.match(/<details\b/g)||[]).length,(block.match(/<\/details>/g)||[]).length);
 });
+
+const vm=require('node:vm');
+test('internal navigation reveals every enclosing disclosure without changing other sections',()=>{
+ const source=read('app.js');
+ const fn=source.match(/function revealTarget\(target\)\{[\s\S]*?\n\}/);
+ assert.ok(fn,'shared disclosure navigation helper');
+ const outer={open:false,parentElement:null,tagName:'DETAILS'};
+ const inner={open:false,parentElement:outer,tagName:'DETAILS'};
+ const target={parentElement:inner,tagName:'H2'};
+ const context=vm.createContext({});
+ vm.runInContext(fn[0],context);
+ assert.equal(context.revealTarget(target),target);
+ assert.equal(inner.open,true);
+ assert.equal(outer.open,true);
+ assert.equal(context.revealTarget(null),null);
+});
+
+test('primary schedule controls remain addressable by the UI modules',()=>{
+ for(const id of ['title','entity','days','schedule','theme','share','print','compact','favorite','copySchedule','exportSchedule','exportCalendar']){
+  assert.ok(html.includes('id="'+id+'"'),id);
+ }
+});

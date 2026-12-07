@@ -1,4 +1,32 @@
 'use strict';
+function revealTarget(target){
+ for(let parent=target?.parentElement;parent;parent=parent.parentElement){
+  if(parent.tagName==='DETAILS')parent.open=true;
+ }
+ return target;
+}
+function revealHash(){
+ let id;try{id=decodeURIComponent(location.hash.slice(1))}catch{return}
+ const target=revealTarget(document.getElementById(id));
+ if(target)requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));
+}
+window.addEventListener('hashchange',revealHash);
+document.addEventListener('DOMContentLoaded',revealHash);
+
+// Keep the action disclosure usable with keyboard and pointer navigation.
+document.addEventListener('keydown',event=>{
+ const actions=document.querySelector('.schedule-actions');
+ if(event.key==='Escape'&&actions.open){
+  event.preventDefault();event.stopImmediatePropagation();actions.open=false;
+  actions.querySelector('summary').focus();
+ }
+});
+document.addEventListener('click',event=>{
+ const actions=document.querySelector('.schedule-actions');
+ if(actions.open&&(!actions.contains(event.target)||event.target.closest('button')))actions.open=false;
+});
+
+
 const S=window.Schedule,T=window.Timing,Q=window.SearchTools,U=window.Useful,$=id=>document.getElementById(id);
 const SHEET='1tGzeVcjc4gKja-uegpOFkvOW61I50SP3zPipSCfTxqY';
 const SOURCE=`https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?gid=82782917&headers=0`;
@@ -22,7 +50,7 @@ function options(select,items,value,empty){select.innerHTML=(empty?`<option valu
 function populate(){
  const old=entity, vals=mode==='class'?data.classes:[...new Set(data.lessons.flatMap(mode==='teacher'?S.teachers:S.rooms))].sort((a,b)=>a.localeCompare(b,'ru',{numeric:true}));
  options($('entity'),vals,old);entity=$('entity').value;
- $('entityLabel').textContent={class:'Выберите класс',teacher:'Выберите учителя',room:'Выберите кабинет'}[mode];
+ $('entityLabel').textContent={class:'Класс',teacher:'Учитель',room:'Кабинет'}[mode];
  $('remember').hidden=mode!=='class';
  document.querySelectorAll('[data-mode]').forEach(b=>{b.classList.toggle('active',b.dataset.mode===mode);b.setAttribute('aria-pressed',b.dataset.mode===mode)});
  const subjects=[...new Set(data.lessons.filter(l=>S.matches(l,{mode,entity:$('searchAll').checked?'':entity})).map(l=>l.subject))].sort((a,b)=>a.localeCompare(b,'ru'));
@@ -41,9 +69,9 @@ function render(){
  const days=view==='week'?[0,1,2,3,4,5]:[day];
  $('summary').textContent=`${view==='week'?'Вся неделя':S.DAYS[day]} · ${countText(view==='week'?all.length:all.filter(l=>l.day===day).length)}${criteria.search||criteria.subject||$('atTime').value||Q.active(advanced)?` · фильтры${$('atTime').value?' · '+$('atTime').value+' МСК':''}`:''}`;
  $('schedule').dataset.printTitle=$('title').textContent+' · '+(view==='week'?'Вся неделя':S.DAYS[day]);
- const card=l=>`<article class="lesson" data-lesson-day="${l.day}" data-lesson-number="${l.number}" style="--accent:${color(l.subject)}"><div class="lesson-number">${l.number}<small>УРОК</small></div><div class="lesson-content"><div class="lesson-time">${T.slot(l.number)?.label||'Время не указано'} <span class="current-label">Сейчас идёт</span></div><div class="lesson-tags">${mode!=='class'||$('searchAll').checked?`<button data-class="${esc(l.class)}">${esc(l.class)} класс</button>`:''}${l.teacher.includes('/')||(/\//.test(l.subject))?'<span>По подгруппам</span>':''}</div><h3>${esc(l.subject)}</h3><div class="teachers">${S.teachers(l).map(t=>`<button data-teacher="${esc(t)}">${esc(t)}</button>`).join('<span> / </span>')||'<span>Учитель не указан</span>'}</div>${typeof lessonNote==='function'?lessonNote(l):''}</div><div class="room">${S.rooms(l).map(r=>`<button data-room="${esc(r)}">${r==='Спортзал'?'Спортзал':esc(r)}<small>${r==='Спортзал'?'физкультура':'кабинет'}</small></button>`).join('')||'<span class="unknown">—<small>не указан</small></span>'}</div></article>`;
+ const card=l=>`<article class="lesson" data-lesson-day="${l.day}" data-lesson-number="${l.number}" style="--accent:${color(l.subject)}"><div class="lesson-number">${l.number}</div><div class="lesson-content"><div class="lesson-time">${T.slot(l.number)?.label||'Время не указано'} <span class="current-label">Сейчас идёт</span></div><div class="lesson-tags">${mode!=='class'||$('searchAll').checked?`<button data-class="${esc(l.class)}">${esc(l.class)} класс</button>`:''}${l.teacher.includes('/')||(/\//.test(l.subject))?'<span>По подгруппам</span>':''}</div><h3>${esc(l.subject)}</h3><div class="teachers">${S.teachers(l).map(t=>`<button data-teacher="${esc(t)}">${esc(t)}</button>`).join('<span> / </span>')||'<span>Учитель не указан</span>'}</div>${typeof lessonNote==='function'?lessonNote(l):''}</div><div class="room">${S.rooms(l).map(r=>`<button data-room="${esc(r)}">${r==='Спортзал'?'Спортзал':esc(r)}<small>${r==='Спортзал'?'физкультура':'кабинет'}</small></button>`).join('')||'<span class="unknown">—<small>не указан</small></span>'}</div></article>`;
  $('schedule').className=view==='week'?'week':'';
- $('schedule').innerHTML=days.map(d=>{const ls=all.filter(l=>l.day===d).sort((a,b)=>a.number-b.number||a.class.localeCompare(b.class,'ru',{numeric:true}));return `<section class="day-group">${view==='week'?`<h3 class="day-heading">${S.DAYS[d]} <span>${ls.length}</span></h3>`:''}${ls.length?ls.map(card).join(''):`<div class="empty"><h3>${criteria.search||criteria.subject||$('atTime').value||Q.active(advanced)?'Ничего не нашлось':'Уроков в таблице нет'}</h3><p>${criteria.search||criteria.subject||$('atTime').value||Q.active(advanced)?'Попробуйте другой запрос.':'Нет записей на выбранный день.'}</p></div>`}</section>`}).join('');
+ $('schedule').innerHTML=days.map(d=>{const ls=all.filter(l=>l.day===d).sort((a,b)=>a.number-b.number||a.class.localeCompare(b.class,'ru',{numeric:true}));return `<section class="day-group">${view==='week'?`<h3 class="day-heading">${S.DAYS[d]} <span>${ls.length}</span></h3>`:''}${ls.length?ls.map(card).join(''):`<div class="empty"><h3>${criteria.search||criteria.subject||$('atTime').value||Q.active(advanced)?'Ничего не нашлось':'Уроков в таблице нет'}</h3>${criteria.search||criteria.subject||$('atTime').value||Q.active(advanced)?'<p>Измените запрос или сбросьте фильтры.</p>':''}</div>`}</section>`}).join('');
  const u=new URL(location.href);const state={mode,entity,day,view,q:$('search').value,subject:$('subject').value,time:$('atTime').value,all:$('searchAll').checked?'1':'',...Q.params(advanced)};for(const [k,v] of Object.entries(state)){if(v!==''&&v!==false)u.searchParams.set(k,v);else u.searchParams.delete(k)}history.replaceState(null,'',u);storage.set('view',view);
  renderStats();tick();if(typeof renderExtras==='function')renderExtras(all);if(typeof renderSearchTools==='function')renderSearchTools();if(typeof renderDaily==='function')renderDaily();if(typeof renderSchool==='function')renderSchool();if(typeof renderUseful==='function')renderUseful();if(typeof renderFeatures==='function')renderFeatures();
 }
@@ -88,7 +116,7 @@ async function refresh(){if(refreshing)return;refreshing=true;$('refresh').disab
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{clearFilters();mode=b.dataset.mode;entity=mode==='class'?(storage.get('myClass')||'5А'):'';$('search').value='';$('subject').value='';if(data)populate()});
 $('entity').onchange=()=>{$('searchAll').checked=false;entity=$('entity').value;clearFilters();populate()};
 $('search').oninput=render;$('subject').onchange=render;
-$('clear').onclick=()=>{$('search').value='';render();$('search').focus()};
+$('clear').onclick=()=>{$('search').value='';render();revealTarget($('search')).focus()};
 $('reset').onclick=()=>{clearFilters();if(data)populate()};
 $('atTime').oninput=render;
 $('nowTime').onclick=()=>{$('atTime').value=T.clock().time;day=displayDay(T.clock().day);view='day';render()};

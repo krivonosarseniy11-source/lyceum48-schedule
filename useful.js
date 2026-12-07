@@ -49,13 +49,13 @@ function renderUsefulChanges(){
 function usefulOpenPlanner(date,filter='open'){
  const cls=$('usefulClass').value;$('taskClass').value=cls;resetTaskForm();plannerSubjects();$('taskAllClasses').checked=false;$('taskFilter').value=filter;
  if(date){$('taskDue').value=date;const lesson=D.lessonsOn(data.lessons.filter(l=>l.class===cls),date,T.holiday)[0];if(lesson)$('taskSubject').value=lesson.subject}
- renderTasks();renderBag();if(date)$('taskText').focus();else $('plannerTitle').scrollIntoView({behavior:'smooth',block:'center'});
+ renderTasks();renderBag();if(date)revealTarget($('taskText')).focus();else revealTarget($('plannerTitle')).scrollIntoView({behavior:'smooth',block:'center'});
 }
 $('usefulPanel').addEventListener('click',async e=>{
  const tab=e.target.closest('[data-useful-tab]');if(tab){usefulTab=tab.dataset.usefulTab;renderUsefulContent();return}
  const add=e.target.closest('[data-week-add]');if(add){usefulOpenPlanner(add.dataset.weekAdd);return}
  if(e.target.closest('[data-useful-overdue]')){usefulOpenPlanner('','overdue');return}
- const change=e.target.closest('[data-change-class]');if(change){if(!data.classes.includes(change.dataset.changeClass))return toast('Этого класса нет в новой таблице. Посмотрите запись «Было».');clearFilters();mode='class';entity=change.dataset.changeClass;day=+change.dataset.changeDay;view='day';advanced.first=change.dataset.changeNumber;advanced.last=change.dataset.changeNumber;syncAdvancedUI();populate();$('schedule').scrollIntoView({behavior:'smooth',block:'start'});return}
+ const change=e.target.closest('[data-change-class]');if(change){if(!data.classes.includes(change.dataset.changeClass))return toast('Этого класса нет в новой таблице. Посмотрите запись «Было».');clearFilters();mode='class';entity=change.dataset.changeClass;day=+change.dataset.changeDay;view='day';advanced.first=change.dataset.changeNumber;advanced.last=change.dataset.changeNumber;syncAdvancedUI();populate();revealTarget($('schedule')).scrollIntoView({behavior:'smooth',block:'start'});return}
  const copy=e.target.closest('[data-meeting-copy]');if(copy){const w=usefulMeetingWindows[+copy.dataset.meetingCopy];if(!w)return;const text=`Вариант встречи: ${$('meetingTeacher').value}, ${$('meetingDate').value}, ${usefulTime(w.start)}–${usefulTime(w.proposedEnd)}. По расписанию учитель и ${$('usefulClass').value} без уроков. Встречу нужно согласовать с учителем.`;try{await navigator.clipboard.writeText(text);toast('Вариант встречи скопирован')}catch{download('вариант-встречи.txt',text,'text/plain;charset=utf-8');toast('Вариант встречи сохранён в файл')}}
 });
 $('usefulContent').onchange=e=>{const id=e.target.dataset.weekTask;if(!id)return;const task=homework.find(t=>t.id===id);if(task){task.done=e.target.checked;saveHomework()}};
