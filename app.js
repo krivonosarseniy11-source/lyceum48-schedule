@@ -58,7 +58,7 @@ function render(){
   const [start,end]=period.label.split('–');
   return `${start}<small><span class="sr">–</span>${end}</small>`;
  };
- const card=l=>`<article class="lesson" data-lesson-day="${l.day}" data-lesson-number="${l.number}" style="--accent:${color(l.subject)}"><div class="lesson-number">${lessonTimes(l.number)}</div><div class="lesson-content"><div class="lesson-time">${l.number} урок${T.slot(l.number)?'':' · время не указано'} <span class="current-label">Сейчас идёт</span></div><div class="lesson-tags">${mode!=='class'||$('searchAll').checked?`<button data-class="${esc(l.class)}">${esc(l.class)} класс</button>`:''}${l.teacher.includes('/')||(/\//.test(l.subject))?'<span>По подгруппам</span>':''}</div><h3>${esc(l.subject)}</h3><div class="teachers">${S.teachers(l).map(t=>`<button data-teacher="${esc(t)}">${esc(t)}</button>`).join('<span> / </span>')||'<span>Учитель не указан</span>'}</div>${typeof lessonNote==='function'?lessonNote(l):''}</div><div class="room">${S.rooms(l).map(r=>`<button data-room="${esc(r)}">${r==='Спортзал'?'Спортзал':esc(r)}<small>${r==='Спортзал'?'физкультура':'кабинет'}</small></button>`).join('')||'<span class="unknown">—<small>не указан</small></span>'}</div></article>`;
+ const card=l=>`<article class="lesson" data-lesson-day="${l.day}" data-lesson-number="${l.number}" style="--accent:${color(l.subject)}"><div class="lesson-number"><div class="lesson-time">${l.number} урок${T.slot(l.number)?'':'<span class="sr"> · время не указано</span>'} <span class="current-label">Сейчас идёт</span></div>${lessonTimes(l.number)}</div><div class="lesson-content"><div class="lesson-tags">${mode!=='class'||$('searchAll').checked?`<button data-class="${esc(l.class)}">${esc(l.class)} класс</button>`:''}${l.teacher.includes('/')||(/\//.test(l.subject))?'<span>По подгруппам</span>':''}</div><h3>${esc(l.subject)}</h3><div class="teachers">${S.teachers(l).map(t=>`<button data-teacher="${esc(t)}">${esc(t)}</button>`).join('<span> / </span>')||'<span>Учитель не указан</span>'}</div>${typeof lessonNote==='function'?lessonNote(l):''}</div><div class="room">${S.rooms(l).map(r=>`<button data-room="${esc(r)}">${r==='Спортзал'?'Спортзал':esc(r)}<small>${r==='Спортзал'?'физкультура':'кабинет'}</small></button>`).join('')||'<span class="unknown">—<small>не указан</small></span>'}</div></article>`;
  $('schedule').className=view==='week'?'week':'';
  const filtered=criteria.search||criteria.subject||$('atTime').value||Q.active(advanced);
  const showWeek=filtered&&view==='day'&&all.length>0;
@@ -68,7 +68,12 @@ function render(){
    ${showWeek?'<button type="button" data-show-week>Показать неделю</button>':''}
    ${filtered?'<button type="button" class="empty-reset" data-clear-results>Сбросить фильтры</button>':''}
  </div>`;
- $('schedule').innerHTML=days.map(d=>{const ls=all.filter(l=>l.day===d).sort((a,b)=>a.number-b.number||a.class.localeCompare(b.class,'ru',{numeric:true}));return `<section class="day-group">${view==='week'?`<h3 class="day-heading">${S.DAYS[d]} <span>${ls.length}</span></h3>`:''}${ls.length?ls.map(card).join(''):empty}</section>`}).join('');
+ $('schedule').innerHTML=days.map(d=>{const ls=all.filter(l=>l.day===d).sort((a,b)=>a.number-b.number||a.class.localeCompare(b.class,'ru',{numeric:true}));return `<section class="day-group">${view==='week'?`<h3 class="day-heading">${S.DAYS[d]} <span>${ls.length}</span></h3>`:''}${ls.length?ls.map((lesson,index)=>{
+  const after=ls[index+1];
+  const gap=window.Daily.breakAfter(lesson.number,T.slot);
+  if(!gap||after?.number!==lesson.number+1)return card(lesson);
+  return card(lesson)+`<div class="pause-line">Перемена ${dailyFormat(gap.start)}–${dailyFormat(gap.end)} · ${gap.minutes} мин</div>`;
+ }).join(''):empty}</section>`}).join('');
  const u=new URL(location.href);const state={mode,entity,day,view,q:$('search').value,subject:$('subject').value,time:$('atTime').value,all:$('searchAll').checked?'1':'',...Q.params(advanced)};for(const [k,v] of Object.entries(state)){if(v!==''&&v!==false)u.searchParams.set(k,v);else u.searchParams.delete(k)}history.replaceState(null,'',u);storage.set('view',view);
  renderStats();tick();if(typeof renderShortcuts==='function')renderShortcuts();if(typeof renderExtras==='function')renderExtras(all);if(typeof renderSearchTools==='function')renderSearchTools();if(typeof renderDaily==='function')renderDaily();if(typeof renderSchool==='function')renderSchool();if(typeof renderUseful==='function')renderUseful();if(typeof renderFeatures==='function')renderFeatures();
 }
@@ -96,7 +101,7 @@ function renderPulse(state,lessons){
  const focus=current.length?current:next?.lessons||[];
  const slot=focus.length?T.slot(focus[0].number):null;
  $('liveClock').textContent=when(c.date)+' · '+c.time+' МСК';
- $('phase').textContent=info.label;
+ $('phase').textContent=info.label+(info.gap?' · '+info.gap+' мин':'');
  $('live').dataset.phase=current.length?'lesson':next?.date===c.date?'break':'later';
  const detail=[...new Set(focus.map(describe).filter(Boolean))].join(', ');
  const subject=[...new Set(focus.map(l=>l.subject))].join(' / ');
@@ -109,10 +114,20 @@ function renderPulse(state,lessons){
  if($('liveState').innerHTML!==html)$('liveState').innerHTML=html;
  $('dial').hidden=info.seconds===null;
  if(info.seconds!==null){
-  $('remaining').textContent=info.seconds<60?info.seconds:Math.ceil(info.seconds/60);
-  $('unit').textContent=info.seconds<60?'сек':'мин';
+  const min=Math.floor(info.seconds/60),sec=String(info.seconds%60).padStart(2,'0');
+  $('remaining').textContent=min+':'+sec;
+  $('unit').textContent=current.length?'до звонка':'до урока';
   $('dial').style.setProperty('--progress',info.fraction*100+'%');
-  $('dial').setAttribute('aria-label',current.length?'До звонка':'До урока');
+ }
+ const pause=current.length&&next?.date===c.date?window.Daily.breakAfter(current[0].number,T.slot):null;
+ $('pauseInfo').hidden=!pause;
+ if(pause)$('pauseInfo').textContent='Перемена '+dailyFormat(pause.start)+'–'+dailyFormat(pause.end)+' · '+pause.minutes+' мин';
+ const minute=Math.floor(c.seconds/60);
+ for(const cell of $('bellTable').querySelectorAll('[data-bell]')){
+  const n=Number(cell.dataset.bell),period=T.slot(n),gap=window.Daily.breakAfter(n,T.slot);
+  const active=!state.off&&c.day!==6;
+  cell.classList.toggle('ringing',active&&minute>=period.start&&minute<period.end);
+  cell.lastElementChild.classList.toggle('ringing',active&&!!gap&&minute>=gap.start&&minute<gap.end);
  }
  const link=$('liveNext');
  link.hidden=!next;
@@ -135,9 +150,8 @@ $('liveNext').onclick=()=>{
  target.animate?.([{opacity:.45},{opacity:1}],{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:380});
 };
 function tick(){
- const c=T.clock();
  if(!data)return;
- const ls=data.lessons.filter(l=>S.matches(l,{mode,entity})),state=T.live(ls);
+ const ls=data.lessons.filter(l=>S.matches(l,{mode,entity})),state=T.live(ls),c=state.clock;
  renderPulse(state,ls);
  document.querySelectorAll('[data-lesson-day]').forEach(el=>{const s=T.slot(+el.dataset.lessonNumber);el.classList.toggle('is-current',!state.off&&+el.dataset.lessonDay===c.day&&!!s&&c.seconds>=s.start*60&&c.seconds<s.end*60)});
 }
@@ -178,11 +192,19 @@ $('atTime').oninput=render;
 $('nowTime').onclick=()=>{$('atTime').value=T.clock().time;day=displayDay(T.clock().day);view='day';render()};
 $('clearTime').onclick=()=>{$('atTime').value='';render()};
 ['statsScope','statsPeriod','statsDimension'].forEach(id=>$(id).onchange=renderStats);
-$('bellTable').innerHTML='<table><thead><tr><th>Урок</th><th>Начало</th><th>Конец</th><th>Перемена после</th></tr></thead><tbody>'+T.BELLS.map(([a,b],i)=>`<tr><td>${i+1}</td><td>${a}</td><td>${b}</td><td>${T.BELLS[i+1]?T.minute(T.BELLS[i+1][0])-T.minute(b)+' мин':'—'}</td></tr>`).join('')+'</tbody></table>';
+$('bellTable').innerHTML='<table><thead><tr><th>№</th><th>Урок</th><th>Перемена</th></tr></thead><tbody>'+T.BELLS.map(([a,b],i)=>{
+ const gap=window.Daily.breakAfter(i+1,T.slot);
+ return `<tr data-bell="${i+1}"><td>${i+1}</td><td>${a}–${b}</td><td>${gap?b+'–'+dailyFormat(gap.end)+' <b>'+gap.minutes+' мин</b>':'—'}</td></tr>`;
+}).join('')+'</tbody></table>';
 setInterval(tick,1000);tick();
 $('days').onclick=e=>{const b=e.target.closest('[data-day]');if(b){day=+b.dataset.day;view='day';render()}};
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;render()});
-$('backToDay').onclick=()=>window.scrollTo({top:0});
+$('backToDay').onclick=()=>{
+ const row=document.querySelector('.day-row');
+ const top=row.getBoundingClientRect().top;
+ if(Math.abs(top-6)<10)window.scrollTo({top:0});
+ else row.scrollIntoView({block:'start'});
+};
 $('today').onclick=()=>{day=displayDay((schoolDay()+6)%7);view='day';render()};
 $('remember').onclick=()=>{storage.set('myClass',entity);render();toast(`${entity} — ваш класс на этом устройстве`)};
 $('schedule').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-show-week')){view='week';render();$('schedule').focus();return}if(b.hasAttribute('data-clear-results')){$('reset').click();$('schedule').focus({preventScroll:true});return}if(b.dataset.class){mode='class';entity=b.dataset.class}else if(b.dataset.teacher){mode='teacher';entity=b.dataset.teacher}else if(b.dataset.room){mode='room';entity=b.dataset.room}else return;clearFilters();populate()};

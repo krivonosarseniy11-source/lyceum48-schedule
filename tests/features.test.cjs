@@ -23,3 +23,10 @@ test('event calendars convert Moscow time, use exclusive all-day end and fold UT
 test('comparison presets validate link settings and deduplicate selections',()=>{
  assert.deepEqual(P.presets([{...preset,selected:['9А','9Б','9А']}])[0].selected,['9А','9Б']);assert.throws(()=>P.presets([{...preset,dimension:'constructor'}]));assert.throws(()=>P.presets([{...preset,unit:'days'}]));assert.throws(()=>P.presets([{...preset,grade:9}]));assert.throws(()=>P.presets([preset,preset]));assert.throws(()=>P.presets([{...preset,differences:'yes'}]));
 });
+test('room availability ends at the first later lesson including subgroups',()=>{
+ const lessons=[l({number:5,room:'3'}),l({number:3,room:'3/4'}),l({number:2,room:'3',day:1}),l({number:1,room:'4'}),l({number:9,room:'3'})];
+ const starts=F.nextRoomStarts(lessons,0,'08:50',S,T);
+ assert.equal(starts.get('3'),T.minute('09:50'));
+ assert.equal(starts.get('4'),T.minute('09:50'));
+ assert.equal(F.nextRoomStarts(lessons,0,'10:30',S,T).get('3'),T.minute('11:40'));
+});
