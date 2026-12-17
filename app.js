@@ -16,7 +16,7 @@ let entity=params.get('entity')||storage.get('myClass')||'5А',day=params.has('d
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plural=(n,one,few,many)=>n%10===1&&n%100!==11?one:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?few:many;
 const countText=n=>`${n} ${plural(n,'занятие','занятия','занятий')}`;
-document.documentElement.dataset.theme=storage.get('theme')||'light';
+document.documentElement.dataset.theme=storage.get('theme')||(window.matchMedia?.('(prefers-color-scheme: dark)').matches?'dark':'light');
 function toast(text){$('toast').textContent=text;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2800)}
 function options(select,items,value,empty){select.innerHTML=(empty?`<option value="">${empty}</option>`:'')+items.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');select.value=items.includes(value)?value:(empty?'':items[0]||'')}
 function populate(){
@@ -43,7 +43,15 @@ function render(){
  $('schedule').dataset.printTitle=$('title').textContent+' · '+(view==='week'?'Вся неделя':S.DAYS[day]);
  const card=l=>`<article class="lesson" data-lesson-day="${l.day}" data-lesson-number="${l.number}" style="--accent:${color(l.subject)}"><div class="lesson-number">${l.number}<small>УРОК</small></div><div class="lesson-content"><div class="lesson-time">${T.slot(l.number)?.label||'Время не указано'} <span class="current-label">Сейчас идёт</span></div><div class="lesson-tags">${mode!=='class'||$('searchAll').checked?`<button data-class="${esc(l.class)}">${esc(l.class)} класс</button>`:''}${l.teacher.includes('/')||(/\//.test(l.subject))?'<span>По подгруппам</span>':''}</div><h3>${esc(l.subject)}</h3><div class="teachers">${S.teachers(l).map(t=>`<button data-teacher="${esc(t)}">${esc(t)}</button>`).join('<span> / </span>')||'<span>Учитель не указан</span>'}</div>${typeof lessonNote==='function'?lessonNote(l):''}</div><div class="room">${S.rooms(l).map(r=>`<button data-room="${esc(r)}">${r==='Спортзал'?'Спортзал':esc(r)}<small>${r==='Спортзал'?'физкультура':'кабинет'}</small></button>`).join('')||'<span class="unknown">—<small>не указан</small></span>'}</div></article>`;
  $('schedule').className=view==='week'?'week':'';
- $('schedule').innerHTML=days.map(d=>{const ls=all.filter(l=>l.day===d).sort((a,b)=>a.number-b.number||a.class.localeCompare(b.class,'ru',{numeric:true}));return `<section class="day-group">${view==='week'?`<h3 class="day-heading">${S.DAYS[d]} <span>${ls.length}</span></h3>`:''}${ls.length?ls.map(card).join(''):`<div class="empty"><h3>${criteria.search||criteria.subject||$('atTime').value||Q.active(advanced)?'Ничего не нашлось':'Уроков в таблице нет'}</h3><p>${criteria.search||criteria.subject||$('atTime').value||Q.active(advanced)?'Для выбранного расписания нет уроков с этими фильтрами.':'Нет записей на выбранный день.'}</p>${criteria.search||criteria.subject||$('atTime').value||Q.active(advanced)?'<button type="button" class="empty-reset" data-clear-results>Сбросить фильтры</button>':''}</div>`}</section>`}).join('');
+ const filtered=criteria.search||criteria.subject||$('atTime').value||Q.active(advanced);
+ const showWeek=filtered&&view==='day'&&all.length>0;
+ const empty=`<div class="empty">
+   <h3>${filtered?'Ничего не нашлось':'Уроков в таблице нет'}</h3>
+   <p>${showWeek?'В другие дни есть совпадения · '+countText(all.length):filtered?'Попробуйте изменить условия поиска.':'Нет записей на выбранный день.'}</p>
+   ${showWeek?'<button type="button" data-show-week>Показать неделю</button>':''}
+   ${filtered?'<button type="button" class="empty-reset" data-clear-results>Сбросить фильтры</button>':''}
+ </div>`;
+ $('schedule').innerHTML=days.map(d=>{const ls=all.filter(l=>l.day===d).sort((a,b)=>a.number-b.number||a.class.localeCompare(b.class,'ru',{numeric:true}));return `<section class="day-group">${view==='week'?`<h3 class="day-heading">${S.DAYS[d]} <span>${ls.length}</span></h3>`:''}${ls.length?ls.map(card).join(''):empty}</section>`}).join('');
  const u=new URL(location.href);const state={mode,entity,day,view,q:$('search').value,subject:$('subject').value,time:$('atTime').value,all:$('searchAll').checked?'1':'',...Q.params(advanced)};for(const [k,v] of Object.entries(state)){if(v!==''&&v!==false)u.searchParams.set(k,v);else u.searchParams.delete(k)}history.replaceState(null,'',u);storage.set('view',view);
  renderStats();tick();if(typeof renderExtras==='function')renderExtras(all);if(typeof renderSearchTools==='function')renderSearchTools();if(typeof renderDaily==='function')renderDaily();if(typeof renderSchool==='function')renderSchool();if(typeof renderUseful==='function')renderUseful();if(typeof renderFeatures==='function')renderFeatures();
 }
@@ -100,7 +108,7 @@ $('days').onclick=e=>{const b=e.target.closest('[data-day]');if(b){day=+b.datase
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;render()});
 $('today').onclick=()=>{day=displayDay((schoolDay()+6)%7);view='day';render()};
 $('remember').onclick=()=>{storage.set('myClass',entity);render();toast(`${entity} — ваш класс на этом устройстве`)};
-$('schedule').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-clear-results')){$('reset').click();$('schedule').focus({preventScroll:true});return}if(b.dataset.class){mode='class';entity=b.dataset.class}else if(b.dataset.teacher){mode='teacher';entity=b.dataset.teacher}else if(b.dataset.room){mode='room';entity=b.dataset.room}else return;clearFilters();populate()};
+$('schedule').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-show-week')){view='week';render();$('schedule').focus();return}if(b.hasAttribute('data-clear-results')){$('reset').click();$('schedule').focus({preventScroll:true});return}if(b.dataset.class){mode='class';entity=b.dataset.class}else if(b.dataset.teacher){mode='teacher';entity=b.dataset.teacher}else if(b.dataset.room){mode='room';entity=b.dataset.room}else return;clearFilters();populate()};
 $('refresh').onclick=refresh;$('print').onclick=()=>window.print();
 $('theme').onclick=()=>{const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=theme;storage.set('theme',theme)};
 $('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);toast('Ссылка на расписание скопирована')}catch{toast('Скопируйте ссылку из адресной строки')}};

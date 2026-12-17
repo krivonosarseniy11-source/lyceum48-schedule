@@ -180,3 +180,128 @@ header{height:auto;min-height:64px;padding:12px 0;border-bottom:1px solid var(--
  .days small{font-variant-numeric:tabular-nums}
  .quick-actions{margin:10px 0 3px}
 }
+
+/* System appearance and schedule controls */
+@media screen {
+ :root {
+  --bg:#f3f5fa;
+  --line:#80889b30;
+  --green:#0062cb;
+  --solid:#0071e3;
+  --seg:#7676801c;
+  --shadow:0 2px 4px #19294c04,0 8px 28px #19294c07;
+  --glow:#d9eaff;
+  --lilac:#ece6ff;
+ }
+ :root[data-theme=dark] {
+  --bg:#101115;
+  --paper:#202126;
+  --line:#ffffff1c;
+  --glow:#14294a;
+  --lilac:#27213d;
+  --seg:#ffffff18;
+ }
+ body {
+  background:radial-gradient(ellipse 60% 460px at 90% 0,var(--lilac),transparent),
+             radial-gradient(ellipse 65% 570px at 23% 0,var(--glow),transparent),var(--bg);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Arial,sans-serif;
+  accent-color:var(--solid);
+ }
+ button,summary,a {transition:background-color .18s,color .18s,transform .16s}
+ button:active {transform:scale(.97)}
+ svg {vertical-align:middle;flex:none}
+ .sidebar {background:color-mix(in srgb,var(--paper) 62%,transparent);backdrop-filter:blur(24px)}
+ .brand {font-size:19px;letter-spacing:-.55px}
+ .brand small {letter-spacing:0}
+ header {border:0}
+ .page-title {font-size:19px;font-weight:600}
+ .header-actions>button,.header-more>summary {
+  display:grid;place-items:center;border:0;border-radius:24px;color:var(--green);
+  padding:0 14px;box-shadow:var(--shadow);font-size:14px;font-weight:500
+ }
+ #theme {padding:0}
+ .header-menu {box-shadow:0 8px 36px #10173526}
+ .view-switch {border-radius:24px;padding:4px}
+ .view-switch button {border-radius:22px;min-height:36px;padding-inline:18px;font-weight:600}
+ .workspace .day-row {background:var(--paper);border-radius:20px;padding:7px;gap:6px;box-shadow:var(--shadow)}
+ .days {gap:3px}
+ .days button {border:0;background:transparent;border-radius:15px;gap:7px;font-size:15px;font-weight:600;min-height:52px}
+ .days small {font-size:12px;font-weight:500;background:var(--seg);border-radius:12px;min-width:20px;line-height:20px}
+ .days .active {background:var(--solid);box-shadow:0 3px 10px #0071e32b}
+ .days .active small {background:#ffffff30}
+ .days button:not(.active):hover,.nav:not(.active):hover {background:var(--soft)}
+ #prevDay,#nextDay {min-width:40px;padding:0}
+ .search-box,.subject-filter select,#entity {border:0;border-radius:14px;box-shadow:var(--shadow);background:var(--paper)}
+ .search-box>span {display:flex;color:var(--muted)}
+ .advanced-search {border:0;padding:0;margin:2px 0}
+ .advanced-search>summary {display:flex;align-items:center;gap:8px;list-style:none;color:var(--green);font-weight:500;font-size:14px}
+ .advanced-search>summary::-webkit-details-marker {display:none}
+ .advanced-search>summary:after {content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-bottom:3px}
+ .advanced-search[open]>summary:after {transform:rotate(225deg);margin-bottom:-3px}
+ .advanced-search[open] {background:var(--paper);padding:0 14px 14px}
+ .status-row {margin:0}
+ .summary {font-size:15px;letter-spacing:-.25px;font-weight:600;padding:16px 0}
+ .lesson,.tool-panel,.live-panel,.empty {border:0;border-radius:22px;box-shadow:var(--shadow)}
+ .lesson .lesson-number {background:color-mix(in srgb,var(--accent) 14%,var(--paper));border-radius:13px}
+ .lesson .room button {border-radius:13px;background:var(--soft);color:var(--green)}
+ .lesson h3 {font-size:19px;letter-spacing:-.4px}
+ .empty {padding:30px 12px}
+ #schedule:not(.week) .empty:before {
+  content:"";display:block;width:88px;height:72px;margin:auto;
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 80'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='.6' y2='1'%3E%3Cstop stop-color='%2365c6ff'/%3E%3Cstop offset='1' stop-color='%230061ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='rotate(-9 42 39)'%3E%3Crect x='10' y='12' width='62' height='57' rx='14' fill='url(%23a)'/%3E%3Cpath d='M12 29h58M26 9v9M55 9v9' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M24 41h.1m12 0h.1m12 0h.1M24 53h.1m12 0h.1' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3C/g%3E%3Cpath d='M73 57l14 14' stroke='%23395cba' stroke-width='8' stroke-linecap='round'/%3E%3Ccircle cx='63' cy='47' r='16' stroke='%239ccfff' stroke-width='6' fill='%23eefaff' fill-opacity='.88'/%3E%3C/svg%3E")
+ }
+ .empty h3 {font-size:21px;letter-spacing:-.55px;margin:12px 0 6px}
+ .empty p {font-size:14px;margin:0 0 18px}
+ .empty button {border:0;border-radius:24px;font-size:14px;padding:10px 18px;min-height:44px;font-weight:500}
+ [data-show-week] {background:var(--solid);color:var(--on-solid)}
+ [data-show-week]+.empty-reset {background:none}
+ .quick-actions button,.quick-actions a,.export-actions button,#refresh,#reset,.day-row>button {font-weight:500;font-size:14px}
+ .quick-actions button:hover,.quick-actions a:hover {background:var(--soft);border-radius:22px}
+}
+@media screen and (min-width:761px) {
+ .sidebar nav[aria-label="Режим расписания"] {background:none;padding:0}
+ .sidebar nav .nav.active {background:var(--solid);color:var(--on-solid);box-shadow:0 4px 12px #007aff20}
+ .sidebar .nav {padding:12px;gap:12px;color:var(--ink)}
+ .nav:not(.active) svg {color:var(--green)}
+ .nav span {font-size:15px;font-weight:500}
+ .save,.selection label {font-size:13px}
+ .workspace {margin-top:16px}
+ .workspace:not(:has(.advanced-search[open])):after {content:"";display:block;clear:both}
+ .advanced-search:not([open]) {float:left}
+ .advanced-search:not([open])~.status-row {justify-content:flex-end;gap:12px;flex-wrap:wrap}
+}
+@media screen and (max-width:760px) {
+ .sidebar {z-index:auto;backdrop-filter:none;background:transparent;border:0}
+ .sidebar .nav svg {width:16px}
+ .sidebar nav[aria-label="Режим расписания"] {background:var(--seg)}
+ .sidebar .nav span {font-weight:500}
+ header {border:0}
+ .workspace {margin-top:2px}
+ .view-switch button {padding-inline:12px;min-height:40px}
+ .workspace .day-row {gap:0;padding:5px 5px 0}
+ .days button {flex-direction:column;gap:3px;font-size:14px}
+ .days small {font-size:11px;line-height:17px;background:none}
+ .status-row {border-top:1px solid var(--line)}
+ .empty {padding:22px 8px}
+ .empty button {padding-inline:11px;font-size:13px}
+ .empty p {font-size:13px}
+ .lesson h3 {font-size:17px}
+}
+@media screen and (max-width:370px) {
+ .sidebar .nav svg {display:none}
+}
+@media screen and (min-width:761px) and (max-width:960px) {
+ .workspace .day-row {display:grid;grid-template-columns:44px 1fr 1fr 44px}
+ .days {grid-column:1/-1}
+ .days button {padding-inline:3px}
+ .search-row {flex-wrap:wrap}
+ .search-box {flex-basis:100%}
+ .subject-filter {flex:1}
+ .advanced-search:not([open]) {float:none}
+ .advanced-search:not([open])~.status-row {justify-content:space-between}
+}
+@media screen {
+ .week .empty {padding:12px;background:transparent;box-shadow:none}
+ .week .empty h3 {margin:0;font-size:16px}
+ .week .empty p {margin:4px 0}
+}
