@@ -55,3 +55,14 @@ test('mode and day choices stay visible while exports and tool panels are collap
  const drawers=[...html.matchAll(/<details class="drawer"><summary>[^<]+<\/summary>\s*<(?:section|div)[^>]+>/g)];
  assert.equal(drawers.length,10);
 });
+
+test('quick homework entry and planner share one form and a labelled sheet',()=>{
+ const sheet=html.match(/<dialog id="taskSheet"[^>]*>[\s\S]*?<\/dialog>/)?.[0];
+ assert.ok(sheet);
+ for(const id of ['sheetTitle','createTask','taskEditor','draftHint','pendingList','manageTasks']){
+  assert.ok(sheet.includes('id="'+id+'"'),id);
+ }
+ assert.equal((html.match(/id="taskForm"/g)||[]).length,1);
+ assert.match(sheet,/aria-labelledby="sheetTitle"/);
+ assert.match(sheet,/id="draftHint" role="status"/);
+});

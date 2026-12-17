@@ -47,6 +47,7 @@ function renderUsefulChanges(){
  usefulCSV=[['Класс','День','Урок','Изменение','Было','Стало','Предыдущая копия','Новая таблица'],...changes.map(c=>[c.class,S.DAYS[c.day],c.number,type[c.type],text(c.before),text(c.after),lastScheduleChange.from,lastScheduleChange.date])];
 }
 function usefulOpenPlanner(date,filter='open'){
+ if(keepDraft())return;
  const cls=$('usefulClass').value;$('taskClass').value=cls;resetTaskForm();plannerSubjects();$('taskAllClasses').checked=false;$('taskFilter').value=filter;
  if(date){$('taskDue').value=date;const lesson=D.lessonsOn(data.lessons.filter(l=>l.class===cls),date,T.holiday)[0];if(lesson)$('taskSubject').value=lesson.subject}
  renderTasks();renderBag();$('plannerTitle').closest('.drawer').open=true;if(date)$('taskText').focus();else $('plannerTitle').scrollIntoView({behavior:'smooth',block:'center'});

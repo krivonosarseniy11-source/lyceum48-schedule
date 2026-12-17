@@ -24,13 +24,31 @@ function renderLoadChart(all){
  const counts=Array.from({length:6},(_,d)=>all.filter(l=>l.day===d).length),max=Math.max(1,...counts);
  $('loadChart').innerHTML=counts.map((n,d)=>`<button data-load-day="${d}" aria-label="${S.DAYS[d]}: ${countText(n)}"><span>${S.DAYS[d]}</span><i><b style="width:${n/max*100}%"></b></i><strong>${n}</strong></button>`).join('');
 }
+function roomMessage(text){
+ $('roomsSummary').textContent=text;
+ $('roomExport').disabled=true;
+ $('roomResults').replaceChildren();
+}
 function renderRooms(){
- if(!data)return;const time=$('roomTime').value;
- $('roomExport').disabled=!time;
+ if(!data)return;
+ if($('roomNow').getAttribute('aria-pressed')==='true'){
+  const c=T.clock();
+  if(c.day!==6)$('roomDay').value=c.day;
+  $('roomTime').value=c.time;
+  $('roomEnd').value='';
+  $('roomPeriod').value='0';
+  if(c.day===6||T.holiday(c.date))return roomMessage('Сегодня нет учебного дня по календарю. Выберите день недели.');
+  if(!T.BELLS.some((_,i)=>T.atTime({number:i+1},c.time))){
+   return roomMessage('Сейчас по звонкам нет урока. Для проверки выберите «Следующий урок».');
+  }
+ }
+ const time=$('roomTime').value;
  const exact=T.BELLS.findIndex(([a,b])=>a===time&&b===$('roomEnd').value);
  $('roomPeriod').value=String(exact+1);
- if(!time){$('roomResults').innerHTML='';$('roomsSummary').textContent='Укажите время для проверки.';return}
- const result=window.Features.rooms(data.lessons,+$('roomDay').value,time,$('roomEnd').value,S,T);if(result.error){$('roomExport').disabled=true;$('roomResults').innerHTML='';$('roomsSummary').textContent=result.error;return}
+ if(!time)return roomMessage('Укажите время для проверки.');
+ const result=window.Features.rooms(data.lessons,+$('roomDay').value,time,$('roomEnd').value,S,T);
+ if(result.error)return roomMessage(result.error);
+ $('roomExport').disabled=false;
  const rooms=result.rooms,free=rooms.filter(r=>!r.busy&&!r.unknown),shown=$('onlyFree').checked?free:rooms;
  $('roomsSummary').textContent=`${S.DAYS[+$('roomDay').value]} · ${time}${$('roomEnd').value?'–'+$('roomEnd').value:''} МСК · свободно по таблице ${free.length} из ${rooms.length}${rooms.some(r=>r.unknown)?' · есть занятия без времени':''}`;
  const starts=window.Features.nextRoomStarts(data.lessons,+$('roomDay').value,time,S,T);
@@ -52,9 +70,51 @@ $('exportSchedule').onclick=()=>{const ls=filteredLessons().filter(l=>view==='we
 $('exportStats').onclick=()=>{const rows=[...document.querySelectorAll('.stats-table tr')].map(tr=>[...tr.querySelectorAll('th,td')].map(td=>td.textContent));download('статистика.csv',csv(rows),'text/csv;charset=utf-8')};
 $('exportCalendar').onclick=()=>{const text=T.calendar(filteredLessons());if(!text.includes('BEGIN:VEVENT'))return toast('На ближайшие 4 недели занятий по фильтрам нет');download('лицей48-4недели.ics',text,'text/calendar;charset=utf-8');toast('Календарь на 4 недели. Перед импортом проверьте выбранные фильтры')};
 $('roomDay').innerHTML=S.DAYS.slice(0,6).map((d,i)=>`<option value="${i}">${d}</option>`).join('');$('roomDay').value=displayDay(T.clock().day);
-['roomDay','roomTime','roomEnd','onlyFree'].forEach(id=>$(id).onchange=renderRooms);
-$('roomResults').onclick=e=>{const b=e.target.closest('[data-find-room]');if(b){if($('quickSheet').open)$('quickSheet').close();openEntity('room',b.dataset.findRoom);day=+$('roomDay').value;if(b.classList.contains('free')||b.dataset.roomUnknown==='true')$('atTime').value='';else if($('roomEnd').value){$('atTime').value='';advanced.start=$('roomTime').value;advanced.end=$('roomEnd').value;syncAdvancedUI()}else $('atTime').value=$('roomTime').value;view='day';render();$('schedule').scrollIntoView({behavior:'smooth',block:'start'})}};
-document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]'))return;const editing=e.target.matches('input,textarea,select,[contenteditable]');if(!editing&&['ArrowLeft','ArrowRight'].includes(e.key)&&!e.target.closest('summary,[contenteditable]')){e.preventDefault();moveDay(e.key==='ArrowLeft'?-1:1)}if(e.key==='/'&&!editing){e.preventDefault();$('advancedSearch').open=true;$('search').focus()}if(e.key==='Escape'&&!e.target.matches('textarea')){clearFilters();render();$('search').blur()}});
+for(const id of ['roomDay','roomTime','roomEnd']){
+ $(id).onchange=()=>{
+  $('roomNow').setAttribute('aria-pressed','false');
+  renderRooms();
+ };
+}
+$('onlyFree').onchange=renderRooms;
+$('roomResults').onclick=e=>{
+ const button=e.target.closest('[data-find-room]');
+ if(!button)return;
+ if($('quickSheet').open)$('quickSheet').close();
+ mode='room';
+ entity=button.dataset.findRoom;
+ day=+$('roomDay').value;
+ view='day';
+ clearFilters();
+ if(!button.classList.contains('free')&&button.dataset.roomUnknown!=='true'){
+  if($('roomEnd').value){
+   advanced.start=$('roomTime').value;
+   advanced.end=$('roomEnd').value;
+   syncAdvancedUI();
+  }else $('atTime').value=$('roomTime').value;
+ }
+ populate();
+ $('schedule').focus({preventScroll:true});
+ $('summary').scrollIntoView({block:'start'});
+};
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||e.isComposing)return;
+ const editing=e.target.matches('input,textarea,select,[contenteditable]');
+ if(!editing&&['ArrowLeft','ArrowRight'].includes(e.key)&&!e.target.closest('summary,[contenteditable]')){
+  e.preventDefault();
+  moveDay(e.key==='ArrowLeft'?-1:1);
+ }
+ if(e.key==='/'&&!editing){
+  e.preventDefault();
+  $('advancedSearch').open=true;
+  $('search').focus();
+ }
+ if(e.key==='Escape'&&$('advancedSearch').open&&e.target.closest('#advancedSearch')&&!e.target.matches('select,textarea')){
+  e.preventDefault();
+  $('advancedSearch').open=false;
+  $('advancedSearch').querySelector('summary').focus();
+ }
+});
 window.addEventListener('offline',()=>toast('Нет сети — показываем сохранённое расписание'));
 window.addEventListener('online',()=>{toast('Соединение восстановлено');refresh()});
 if(data)render();
@@ -90,6 +150,7 @@ const roomPeriod=$('roomPeriod');
 roomPeriod.add(new Option('Своё время','0'));
 T.BELLS.forEach(([start,end],i)=>roomPeriod.add(new Option((i+1)+' урок · '+start+'–'+end,String(i+1))));
 function pickPeriod(number){
+ $('roomNow').setAttribute('aria-pressed','false');
  if(!number){$('roomEnd').value='';renderRooms();$('roomTime').focus();return}
  [$('roomTime').value,$('roomEnd').value]=T.BELLS[number-1];
  renderRooms();
@@ -114,22 +175,8 @@ $('findFree').onclick=()=>{
 };
 $('roomNext').onclick=()=>{if(data)suggestPeriod(true)};
 $('roomNow').onclick=()=>{
- const c=T.clock();
- if(c.day===6||T.holiday(c.date)){
-  $('roomsSummary').textContent='Сегодня нет учебного дня по календарю. Выберите день недели.';
-  $('roomExport').disabled=true;
-  $('roomResults').replaceChildren();
-  return;
- }
- $('roomDay').value=c.day;
- $('roomTime').value=c.time;
- $('roomEnd').value='';
+ $('roomNow').setAttribute('aria-pressed','true');
  renderRooms();
- if(!T.BELLS.some((_,i)=>T.atTime({number:i+1},c.time))){
-  $('roomsSummary').textContent='Сейчас по звонкам нет урока. Для проверки выберите «Следующий урок».';
-  $('roomExport').disabled=true;
-  $('roomResults').replaceChildren();
- }
 };
 
 function moveDay(direction){

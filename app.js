@@ -17,7 +17,11 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const plural=(n,one,few,many)=>n%10===1&&n%100!==11?one:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?few:many;
 const countText=n=>`${n} ${plural(n,'занятие','занятия','занятий')}`;
 document.documentElement.dataset.theme=storage.get('theme')||(window.matchMedia?.('(prefers-color-scheme: dark)').matches?'dark':'light');
-function toast(text){$('toast').textContent=text;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2800)}
+let toastTimer;
+function toast(text){
+ if(!$('taskEditor').hidden&&$('taskSheet').open){$('draftHint').textContent=text;return}
+ clearTimeout(toastTimer);
+ $('toast').textContent=text;$('toast').classList.add('show');toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2800)}
 function options(select,items,value,empty){select.innerHTML=(empty?`<option value="">${empty}</option>`:'')+items.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');select.value=items.includes(value)?value:(empty?'':items[0]||'')}
 function populate(){
  const old=entity, vals=mode==='class'?data.classes:[...new Set(data.lessons.flatMap(mode==='teacher'?S.teachers:S.rooms))].sort((a,b)=>a.localeCompare(b,'ru',{numeric:true}));
@@ -34,6 +38,7 @@ function populate(){
  options($('subject'),subjects,$('subject').value||initialSubject,'Все предметы');
  initialSubject='';render();
 }
+let returnSchedule=null;
 function render(){
  if(!data)return;
  const criteria={mode,entity:$('searchAll').checked?'':entity,search:$('search').value,subject:$('subject').value};
@@ -42,16 +47,21 @@ function render(){
  $('remember').textContent=storage.get('myClass')===entity?'★ Мой класс':'☆ Запомнить';
  $('clear').hidden=!criteria.search;
  const refocusDay=document.activeElement?.dataset.day;
- $('days').innerHTML=S.DAYS.slice(0,6).map((d,i)=>`<button data-day="${i}" class="${day===i&&view==='day'?'active':''}" aria-pressed="${day===i&&view==='day'}"><span>${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]}</span><small>${all.filter(l=>l.day===i).length}</small></button>`).join('');
+ const todayIndex=T.clock().day;
+ $('days').innerHTML=S.DAYS.slice(0,6).map((d,i)=>`<button aria-label="${d}${i===todayIndex?', сегодня':''}, ${countText(all.filter(l=>l.day===i).length)}" ${i===todayIndex?'aria-current="date"':''} data-day="${i}" class="${day===i&&view==='day'?'active':''}" aria-pressed="${day===i&&view==='day'}"><span>${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]}</span><small>${all.filter(l=>l.day===i).length}</small></button>`).join('');
  document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===view);b.setAttribute('aria-pressed',b.dataset.view===view)});
- const days=view==='week'?[0,1,2,3,4,5]:[day];
+ const filtered=criteria.search||criteria.subject||$('atTime').value||Q.active(advanced);
+ const days=view==='week'?[0,1,2,3,4,5].filter(d=>!filtered||all.some(l=>l.day===d)):[day];
  const visible=view==='week'?all:all.filter(l=>l.day===day);
  const bounds=window.Daily.bounds(visible,T.slot);
 
  const range=view==='day'&&visible.length&&!bounds.unknown?
   ' · '+dailyFormat(bounds.start)+'–'+dailyFormat(bounds.end):'';
  const heading=view==='week'?'Вся неделя':S.DAYS[day];
- $('summary').innerHTML=`<h2>${heading}</h2><span>${countText(visible.length)}${range}${criteria.search||criteria.subject||$('atTime').value||Q.active(advanced)?' · фильтры':''}</span>`;
+ if(returnSchedule&&(returnSchedule.targetMode!==mode||returnSchedule.target!==entity))returnSchedule=null;
+ const back=returnSchedule?`<button id="returnSchedule" type="button">‹ ${esc(returnSchedule.label)}</button>`:'';
+ const context=mode!=='class'||$('searchAll').checked||returnSchedule?`<div class="schedule-context">${back}<strong>${esc($('title').textContent)}</strong></div>`:'';
+ $('summary').innerHTML=`${context}<h2>${heading}</h2><span>${countText(visible.length)}${range}${criteria.search||criteria.subject||$('atTime').value||Q.active(advanced)?' · фильтры':''}</span>`;
  $('schedule').dataset.printTitle=$('title').textContent+' · '+(view==='week'?'Вся неделя':S.DAYS[day]);
  const lessonTimes=number=>{
   const period=T.slot(number);
@@ -61,7 +71,6 @@ function render(){
  };
  const card=l=>`<article class="lesson" data-lesson-day="${l.day}" data-lesson-number="${l.number}" style="--accent:${color(l.subject)}"><div class="lesson-number"><div class="lesson-time">${l.number} урок${T.slot(l.number)?'':'<span class="sr"> · время не указано</span>'} <span class="current-label">Сейчас идёт</span></div>${lessonTimes(l.number)}</div><div class="lesson-content"><div class="lesson-tags">${mode!=='class'||$('searchAll').checked?`<button data-class="${esc(l.class)}">${esc(l.class)} класс</button>`:''}${l.teacher.includes('/')||(/\//.test(l.subject))?'<span>По подгруппам</span>':''}</div><h3>${esc(l.subject)}</h3><div class="teachers">${S.teachers(l).map(t=>`<button data-teacher="${esc(t)}">${esc(t)}</button>`).join('<span> / </span>')||'<span>Учитель не указан</span>'}</div>${typeof lessonNote==='function'?lessonNote(l):''}</div><div class="room">${S.rooms(l).map(r=>`<button data-room="${esc(r)}">${r==='Спортзал'?'Спортзал':esc(r)}<small>${r==='Спортзал'?'физкультура':'кабинет'}</small></button>`).join('')||'<span class="unknown">—<small>не указан</small></span>'}</div></article>`;
  $('schedule').className=view==='week'?'week':'';
- const filtered=criteria.search||criteria.subject||$('atTime').value||Q.active(advanced);
  const showWeek=filtered&&view==='day'&&all.length>0;
  const empty=`<div class="empty">
    <h3>${filtered?'Ничего не нашлось':'Уроков в таблице нет'}</h3>
@@ -69,10 +78,15 @@ function render(){
    ${showWeek?'<button type="button" data-show-week>Показать неделю</button>':''}
    ${filtered?'<button type="button" class="empty-reset" data-clear-results>Сбросить фильтры</button>':''}
  </div>`;
- $('schedule').innerHTML=days.map(d=>{const ls=all.filter(l=>l.day===d).sort((a,b)=>a.number-b.number||a.class.localeCompare(b.class,'ru',{numeric:true}));return `<section class="day-group">${view==='week'?`<h3 class="day-heading">${S.DAYS[d]} <span>${ls.length}</span></h3>`:''}${ls.length?ls.map((lesson,index)=>{
+ $('schedule').innerHTML=!days.length?empty:days.map(d=>{const ls=all.filter(l=>l.day===d).sort((a,b)=>a.number-b.number||a.class.localeCompare(b.class,'ru',{numeric:true}));return `<section class="day-group">${view==='week'?`<h3 class="day-heading">${S.DAYS[d]} <span>${ls.length}</span></h3>`:''}${ls.length?ls.map((lesson,index)=>{
   const after=ls[index+1];
   const gap=window.Daily.breakAfter(lesson.number,T.slot);
-  if(!gap||after?.number!==lesson.number+1)return card(lesson);
+  if(!gap||!after||after.number<=lesson.number||!T.slot(after.number))return card(lesson);
+  if(after.number!==lesson.number+1){
+   if(filtered||$('searchAll').checked)return card(lesson);
+   const end=T.slot(after.number).start;
+   return card(lesson)+`<div class="pause-line gap-line">Окно ${dailyFormat(gap.start)}–${dailyFormat(end)} · ${end-gap.start} мин</div>`;
+  }
   return card(lesson)+`<div class="pause-line">Перемена ${dailyFormat(gap.start)}–${dailyFormat(gap.end)} · ${gap.minutes} мин</div>`;
  }).join(''):empty}</section>`}).join('');
  const u=new URL(location.href);const state={mode,entity,day,view,q:$('search').value,subject:$('subject').value,time:$('atTime').value,all:$('searchAll').checked?'1':'',...Q.params(advanced)};for(const [k,v] of Object.entries(state)){if(v!==''&&v!==false)u.searchParams.set(k,v);else u.searchParams.delete(k)}history.replaceState(null,'',u);storage.set('view',view);
@@ -124,7 +138,12 @@ function renderPulse(state,lessons){
  }
  const pause=current.length&&next?.date===c.date?window.Daily.breakAfter(current[0].number,T.slot):null;
  $('pauseInfo').hidden=!pause;
- if(pause)$('pauseInfo').textContent='Перемена '+dailyFormat(pause.start)+'–'+dailyFormat(pause.end)+' · '+pause.minutes+' мин';
+ if(pause){
+  const nextNumber=next.lessons[0].number;
+  const gap=nextNumber>current[0].number+1;
+  const end=gap?T.slot(nextNumber).start:pause.end;
+  $('pauseInfo').textContent=(gap?'Окно ':'Перемена ')+dailyFormat(pause.start)+'–'+dailyFormat(end)+' · '+(end-pause.start)+' мин';
+ }
  const minute=Math.floor(c.seconds/60);
  for(const cell of $('bellTable').querySelectorAll('[data-bell]')){
   const n=Number(cell.dataset.bell),period=T.slot(n),gap=window.Daily.breakAfter(n,T.slot);
@@ -156,6 +175,7 @@ function tick(){
  if(!data)return;
  const ls=data.lessons.filter(l=>S.matches(l,{mode,entity})),state=T.live(ls),c=state.clock;
  renderPulse(state,ls);
+ if($('roomNow').getAttribute('aria-pressed')==='true'&&$('roomTime').value!==c.time&&$('roomNow').getClientRects().length)renderRooms();
  document.querySelectorAll('[data-lesson-day]').forEach(el=>{const s=T.slot(+el.dataset.lessonNumber);el.classList.toggle('is-current',!state.off&&+el.dataset.lessonDay===c.day&&!!s&&c.seconds>=s.start*60&&c.seconds<s.end*60)});
 }
 function color(s){if(/математ|геометр|физик/i.test(s))return '#d5a744';if(/русск|литерат/i.test(s))return '#8089bf';if(/физическ.*культур/i.test(s))return '#64a88a';if(/англий/i.test(s))return '#d68d76';return '#8eaeaf'}
@@ -168,10 +188,40 @@ function loadLive(){return new Promise((resolve,reject)=>{
  timer=setTimeout(()=>{cleanup();reject(new Error('Таблица не ответила'))},15000);
  script.src=SOURCE+`&tqx=out:json;responseHandler:${cb}&_=${Date.now()}`;document.head.append(script);
 })}
-async function refresh(){if(refreshing)return;refreshing=true;$('refresh').disabled=true;$('refresh').textContent='↻ Загрузка…';
- try{const payload=await loadLive();const date=new Date().toISOString();accept(payload,date,'Из таблицы');storage.set('scheduleCache',JSON.stringify({payload,date}));}
- catch(e){if(!data){try{const res=await fetch('snapshot.json');if(!res.ok)throw Error();const x=await res.json();accept(x.payload,x.date,'Сохранённая копия — обновление недоступно')}catch{$('schedule').innerHTML='<div class="empty"><h3>Не удалось загрузить расписание</h3><p>Проверьте интернет и нажмите «Обновить» или откройте исходную таблицу.</p></div>';$('status').textContent='Ошибка загрузки'}}else{$('status').textContent=$('status').textContent.replace(/^Из таблицы/,'Копия — обновление недоступно');$('status').classList.add('warning')}}
- finally{refreshing=false;$('refresh').disabled=false;$('refresh').textContent='↻ Обновить'}
+async function showSnapshot(){
+ try{
+  const response=await fetch('snapshot.json');
+  if(!response.ok)return;
+  const copy=await response.json();
+  if(!data)accept(copy.payload,copy.date,'Сохранённая копия');
+ }catch{/* The live table may still be available. */}
+}
+async function refresh(){
+ if(refreshing)return;
+ refreshing=true;
+ $('refresh').disabled=true;
+ $('refresh').textContent='Обновляем…';
+ const fallback=data?null:showSnapshot();
+ try{
+  const payload=await loadLive();
+  const date=new Date().toISOString();
+  accept(payload,date,'Из таблицы');
+  storage.set('scheduleCache',JSON.stringify({payload,date}));
+ }catch{
+  await fallback;
+  $('status').classList.add('warning');
+  if(!data){
+   $('schedule').innerHTML='<div class="empty"><h3>Расписание недоступно</h3><p>Проверьте интернет и нажмите «Обновить».</p></div>';
+   $('status').textContent='Ошибка загрузки';
+  }else{
+   const date=new Date(scheduleDataDate).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+   $('status').textContent='Не удалось обновить · копия от '+date+' МСК';
+  }
+ }finally{
+  refreshing=false;
+  $('refresh').disabled=false;
+  $('refresh').textContent='↻ Обновить';
+ }
 }
 const lastSelection=new Map();
 document.querySelectorAll('[data-mode]').forEach(button=>button.onclick=()=>{
@@ -210,11 +260,44 @@ $('backToDay').onclick=()=>{
 };
 $('today').onclick=()=>{day=displayDay((schoolDay()+6)%7);view='day';render()};
 $('remember').onclick=()=>{storage.set('myClass',entity);render();toast(`${entity} — ваш класс на этом устройстве`)};
-$('schedule').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-show-week')){view='week';render();$('schedule').focus();return}if(b.hasAttribute('data-clear-results')){$('reset').click();$('schedule').focus({preventScroll:true});return}if(b.dataset.class){mode='class';entity=b.dataset.class}else if(b.dataset.teacher){mode='teacher';entity=b.dataset.teacher}else if(b.dataset.room){mode='room';entity=b.dataset.room}else return;clearFilters();populate()};
+$('summary').onclick=e=>{
+ if(!returnSchedule||!e.target.closest('#returnSchedule'))return;
+ const {query,position}=returnSchedule;
+ returnSchedule=null;
+ restoreScheduleQuery(query);
+ $('schedule').focus({preventScroll:true});
+ window.scrollTo({top:position,behavior:'instant'});
+};
+$('schedule').onclick=e=>{
+ const b=e.target.closest('button');
+ if(!b)return;
+ if(b.hasAttribute('data-show-week')){view='week';render();$('schedule').focus();return}
+ if(b.hasAttribute('data-clear-results')){$('reset').click();$('schedule').focus({preventScroll:true});return}
+ const targetMode=['class','teacher','room'].find(key=>b.dataset[key]);
+ if(!targetMode)return;
+ const target=b.dataset[targetMode];
+ if(mode===targetMode&&entity===target&&!$('searchAll').checked)return;
+ returnSchedule={label:$('title').textContent,query:location.search,position:window.scrollY,targetMode,target};
+ lastSelection.set(mode,entity);
+ mode=targetMode;
+ entity=target;
+ day=Number(b.closest('[data-lesson-day]').dataset.lessonDay);
+ view='day';
+ clearFilters();
+ populate();
+ $('returnSchedule')?.focus({preventScroll:true});
+ $('summary').scrollIntoView({block:'start'});
+};
 $('refresh').onclick=refresh;$('print').onclick=()=>window.print();
 $('theme').onclick=()=>{const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=theme;storage.set('theme',theme)};
 $('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);toast('Ссылка на расписание скопирована')}catch{toast('Скопируйте ссылку из адресной строки')}};
 $('search').value=params.get('q')||'';$('atTime').value=T.minute(params.get('time'))!==null?params.get('time'):'';$('searchAll').checked=params.get('all')==='1';
-try{const x=JSON.parse(storage.get('scheduleCache'));if(x)accept(x.payload,x.date,'Сохранённая копия')}catch{}
-refresh();setInterval(refresh,5*60*1000);
+window.addEventListener('DOMContentLoaded',()=>{
+ try{
+  const cached=JSON.parse(storage.get('scheduleCache'));
+  if(cached&&!data)accept(cached.payload,cached.date,'Сохранённая копия');
+ }catch{/* An invalid local copy must not prevent startup. */}
+ refresh();
+},{once:true});
+setInterval(refresh,5*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});

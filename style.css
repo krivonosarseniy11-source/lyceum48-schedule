@@ -454,8 +454,8 @@ header{height:auto;min-height:64px;padding:12px 0;border-bottom:1px solid var(--
  #schedule .day-heading {padding-top:16px}
  #taskSheet {width:min(440px,94%);border:0;border-radius:24px;padding:22px;background:var(--paper);color:var(--ink);box-shadow:0 20px 80px #0002}
  #taskSheet::backdrop {background:#0c163d66;backdrop-filter:blur(5px)}
- #taskSheet form {float:right}
- #taskSheet form button {width:44px;font-size:22px;border-radius:50%;background:var(--bg)}
+ #taskSheet .sheet-head {float:right}
+ #taskSheet .sheet-head button {width:44px;font-size:22px;border-radius:50%;background:var(--bg)}
  #taskSheet h2 {margin:10px 0 20px}
  #pendingList label {display:flex;gap:14px;align-items:start;overflow-wrap:anywhere;padding:16px 0;border-top:1px solid var(--line)}
  #pendingList input {width:22px;height:22px;flex:none}
@@ -727,4 +727,67 @@ header{height:auto;min-height:64px;padding:12px 0;border-bottom:1px solid var(--
  .agenda #schedule,.workspace .day-row,.agenda .summary {touch-action:pan-y pinch-zoom}
  #schedule .lesson .room:has([data-room="Спортзал"]) {max-width:32%}
  #schedule .lesson .room [data-room="Спортзал"] {font-size:12px;padding-inline:4px;white-space:nowrap}
+}
+
+/* The same task form can be used in the planner or alongside a lesson. */
+@media screen {
+ #taskSheet #createTask,#taskSheet #manageTasks {
+  display:block;width:calc(100% - 36px);margin:14px 18px 6px;border-radius:14px;
+  min-height:46px;font-size:15px;font-weight:600
+ }
+ #taskSheet #createTask,#taskEditor #saveTask {background:var(--solid);color:var(--on-solid)}
+ #taskSheet #manageTasks {background:var(--soft);color:var(--green)}
+ #taskSheet [hidden] {display:none!important}
+ #taskEditor {padding:0 18px}
+ #draftHint {color:var(--muted);font-size:13px;line-height:1.4;margin:12px 0}
+ #taskEditor .task-form {margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:10px}
+ #taskEditor label {display:grid;gap:5px;font-weight:500;color:var(--muted);font-size:13px;min-width:0}
+ #taskEditor :is(select,input,textarea) {
+  display:block;min-width:0;max-width:100%;width:100%;padding:10px 8px;min-height:44px;
+  font:inherit;font-size:16px;border:0;border-radius:12px;background:var(--bg);color:var(--ink)
+ }
+ #taskEditor .task-text {grid-column:1/-1;grid-row:2}
+ #taskEditor textarea {min-height:86px;resize:vertical}
+ #taskEditor label:has(#taskDue) {grid-column:2;grid-row:3}
+ #taskEditor button {min-height:44px;border-radius:13px;font-size:14px;font-weight:550;color:var(--green)}
+ #taskEditor #nextLessonDate {grid-column:1/-1;background:var(--soft)}
+ #taskEditor #cancelTask {grid-column:1;grid-row:5}
+ #taskEditor #saveTask {grid-column:2;grid-row:5}
+ #taskEditor label:has(#taskPriority) {grid-column:1;grid-row:3}
+ #taskSheet #pendingList p {text-align:center;color:var(--muted);margin:24px 0}
+ #taskSheet #pendingList label {cursor:pointer}
+ #taskSheet #pendingList strong {font-size:16px}
+ #taskSheet #pendingList span {min-width:0;line-height:1.35}
+ #taskSheet #pendingList small {font-size:13px}
+ #taskSheet #pendingList label>input {accent-color:var(--green)}
+ .agenda #summary h2 {text-wrap:balance}
+ .search-tools #filterSummary {overflow-wrap:anywhere}
+}
+@media screen and (min-width:701px) {
+ #taskSheet #taskEditor {padding:0}
+ #taskSheet #createTask,#taskSheet #manageTasks {margin-inline:0;width:100%}
+}
+@media screen {
+ .schedule-context {flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;overflow-wrap:anywhere}
+ .schedule-context strong {font-size:16px;letter-spacing:-.02em}
+ #returnSchedule {text-align:left;color:var(--green);font-size:15px;font-weight:550;padding-inline:0;max-width:53%}
+ #days [aria-current=date]:not(.active) span {color:var(--green);text-decoration:underline;text-underline-offset:3px}
+ #schedule .pause-line.gap-line {color:var(--green);font-weight:600}
+ #roomNow[aria-pressed=true] {background:var(--solid);color:var(--on-solid)}
+}
+@media screen {
+ #schedule.week .day-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:14px 0 9px;border-bottom:1px solid var(--line);font-size:17px}
+ #schedule.week .day-heading span {font-size:13px;font-weight:500}
+ .quick-actions {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--paper);border-radius:16px;gap:2px;padding:4px}
+ .quick-actions :is(button,a) {font-size:13px;line-height:1.25;text-align:center;border-radius:12px;padding:5px;overflow-wrap:anywhere}
+ .quick-actions a {display:grid;place-items:center}
+ #installApp:not([hidden]) {grid-column:1/-1}
+ .agenda .drawer>summary {font-size:15px}
+ .agenda .drawer[open] .export-actions {margin:4px 0}
+ #taskEditor #taskClass {padding-right:2px}
+ #taskEditor .task-form {grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+}
+@media screen and (max-width:560px){
+ .quick-actions {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .quick-actions :is(button,a) {font-size:14px}
 }
