@@ -31,7 +31,7 @@ test('optional search controls live in one native disclosure',()=>{
  const end=html.indexOf('class="status-row"',start);
  const block=html.slice(start,end);
  for(const id of ['filterTeacher','searchName','savedSearches','searchAll','atTime'])assert.ok(block.includes('id="'+id+'"'),id);
- assert.ok(block.includes('Поиск и фильтры'));
+ assert.match(block.replace(/<[^>]+>/g,''),/Поиск и фильтры/);
  assert.equal((block.match(/<details\b/g)||[]).length,(block.match(/<\/details>/g)||[]).length);
 });
 

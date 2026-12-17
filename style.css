@@ -569,3 +569,162 @@ header{height:auto;min-height:64px;padding:12px 0;border-bottom:1px solid var(--
  #shortcuts :is(button,a):hover {color:var(--green)}
  .pulse[data-phase=later] #phase:before {background:#e2dafe}
 }
+
+/* Quick access to bells and room availability */
+@media screen {
+ .fast-tools {float:right;display:flex;align-items:center;gap:12px}
+ .fast-tools button {padding:0 4px;display:flex;align-items:center;gap:6px;color:var(--green);font-size:14px;font-weight:550}
+ .fast-tools svg {width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .search-tools #reset {float:none;display:block;clear:both;margin:0;min-height:36px}
+ .search-tools #reset[hidden] {display:none}
+ .search-tools {position:relative}
+ .search-tools .advanced-search {margin:0}
+ .advanced-search>summary {width:max-content;max-width:100%}
+ .advanced-search[open] {clear:both}
+ .search-tools:has(#reset:not([hidden])) #reset {position:absolute;right:0;top:44px}
+ .search-tools:has(#reset:not([hidden])) .advanced-search[open]>summary {width:calc(100% - 86px)}
+ .search-tools:has(#reset:not([hidden])) #filterSummary {padding-right:90px;min-height:32px;line-height:22px;margin:0}
+ .search-tools:has(#reset:not([hidden])) .advanced-search:not([open]) {margin-bottom:4px}
+ .search-tools:has(#reset:not([hidden])) #filterSummary:empty {display:block}
+ .pulse #dial {width:84px}
+ .pulse #remaining {font-size:22px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+ #dial #unit {font-size:11px;margin-top:3px}
+ #pauseInfo {font-size:13px;line-height:1.4;color:#fff;font-weight:550;margin:0 0 9px}
+ #live[data-phase=break] {background:linear-gradient(130deg,#005c71,#00776a)}
+ #quickSheet {max-height:86dvh;max-width:min(530px,96vw);width:100%;border:none;color:var(--ink);background:var(--paper);padding:0;border-radius:22px;overscroll-behavior:contain}
+ #quickSheet::backdrop {background:#101b3866;backdrop-filter:blur(4px)}
+ #quickSheet form {display:flex;align-items:center;justify-content:space-between;padding:12px 18px;position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--line);z-index:1}
+ #quickSheet form button {background:var(--seg);font-size:23px;border-radius:50%;width:44px;flex:none}
+ #quickSheet h2 {font-size:20px;letter-spacing:-.03em;margin:0}
+ #sheetContent {padding:14px 18px 22px}
+ #sheetContent .room-finder {margin:0;padding:0;border:0}
+ #sheetContent #roomsTitle {display:none}
+ #quickSheet #bellTable table {width:100%;font-size:14px;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+ #quickSheet #bellTable :is(td,th) {padding:13px 4px;border-bottom:1px solid var(--line)}
+ #bellTable .ringing {background:var(--soft);color:var(--green);font-weight:700}
+ #bellTable .ringing b {color:inherit}
+ #bellTable b {color:var(--green);white-space:nowrap}
+ .room-presets {display:flex;gap:8px;margin-bottom:10px}
+ .room-presets button {border-radius:12px;background:var(--soft);color:var(--green);flex:1;font-size:14px}
+ .room-finder .room-controls {display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+ .room-finder .room-controls>* {min-width:0}
+ .room-finder .room-controls label[for=roomDay],.room-finder #roomDay,.room-finder .room-controls label:last-child,.room-finder #roomExport {grid-column:1/-1}
+ .room-finder .room-controls label[for=roomEnd] {grid-column:2;grid-row:3}
+ .room-finder .room-controls label,.room-slot {font-size:13px;color:var(--muted)}
+ .room-finder :is(select,#roomTime,#roomEnd) {font-size:16px;width:100%;padding:8px 10px;background:var(--bg);color:var(--ink);border:none;border-radius:10px;min-height:44px}
+ .room-slot {display:block;margin-bottom:10px}
+ .room-slot select {margin-top:5px}
+ #roomExport {order:2;font-size:13px;color:var(--green);min-height:34px}
+ .room-finder .stats-note {font-size:12px;line-height:1.35;margin:6px 0;color:var(--muted)}
+ #roomsSummary {font-size:14px;font-weight:600}
+ .room-results .free {background:var(--soft);border:0;border-radius:12px}
+ .room-results small {font-size:11px}
+ .room-results button {padding:9px 4px}
+ #schedule .lesson {align-items:center;position:relative;padding:11px 42px 10px 0;gap:14px;border-bottom:0;min-height:0}
+ #schedule .lesson+.lesson {border-top:1px solid var(--line)}
+ #schedule .lesson.is-current {padding-right:62px}
+ #schedule .lesson-time {font-weight:500;font-size:11px;line-height:14px}
+ #schedule .lesson-number {align-self:center;font-size:16px;width:56px}
+ #schedule .lesson-content {align-self:center}
+ #schedule .lesson h3 {margin:1px 0 0;font-size:18px}
+ #schedule .teachers button {min-height:26px;font-size:14px}
+ #schedule .lesson-content:before {height:calc(100% - 6px);max-height:58px}
+ #schedule .lesson-more>summary {position:absolute;right:0;top:50%;transform:translateY(-50%);cursor:pointer;display:grid;place-items:center;width:40px;height:44px;font-size:12px;color:var(--green);letter-spacing:1px;list-style:none}
+ #schedule .lesson-more>summary::-webkit-details-marker {display:none}
+ #schedule .lesson-more[open]>summary {background:var(--soft);border-radius:50%}
+ #schedule .is-current .lesson-more>summary {right:18px}
+ #schedule .pause-line {display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+ .pause-line:before,.pause-line:after {content:"";height:1px;background:var(--line);flex:1}
+ .compact #schedule .lesson-time {position:absolute;left:0;top:5px;font-size:10px}
+ .compact #schedule .lesson-number {padding-top:12px}
+ .compact #schedule .lesson-number small {margin-top:2px}
+ .compact #schedule .lesson {padding-block:6px;min-height:64px}
+ .compact #schedule .lesson.is-current .lesson-time {left:20px}
+ .compact #schedule .current-label {display:none}
+ .compact #schedule .lesson.is-current .lesson-time {color:var(--green);font-weight:700}
+ .compact #schedule .lesson.is-current .lesson-time:before {content:"● "}
+ .compact #schedule .lesson-content:before {height:38px}
+ .compact #schedule .teachers button {min-height:23px;font-size:13px}
+ .compact #schedule .lesson h3 {font-size:17px}
+ .compact #schedule .room button {padding:6px 8px}
+}
+@media screen and (max-width:1100px) {
+ .wide-label {display:none}
+}
+@media screen and (max-width:700px) {
+ .pulse #dial {width:75px}
+ .pulse #remaining {font-size:19px}
+ .pulse #unit {font-size:10px}
+ .personal .pulse {padding:10px 15px}
+ .pulse-body {padding:5px 0}
+ #liveState strong {font-size:19px}
+ #liveState span,#liveState small {margin-top:3px}
+ #pauseInfo {margin:0 0 5px;font-size:12px}
+ .personal #liveNext {padding-top:4px;min-height:30px}
+ .fast-tools {gap:9px}
+ .fast-tools button,.search-tools .advanced-search>summary {font-size:13px;padding-inline:0;gap:4px}
+ .fast-tools svg,.search-tools summary svg {width:16px}
+ .search-tools .advanced-search>summary:after {display:none}
+ .search-tools .advanced-search[open]>summary {clear:both}
+ #schedule .lesson {gap:7px;padding-right:30px}
+ #schedule .lesson.is-current {padding-right:42px}
+ #schedule .lesson-number {width:46px;font-size:14px}
+ #schedule .lesson-more>summary {right:-9px;width:38px}
+ #schedule .is-current .lesson-more>summary {right:3px}
+ .compact #schedule .lesson.is-current .lesson-time {left:12px}
+ #schedule .pause-line {font-size:11px}
+ #schedule .room {max-width:26%}
+ #schedule .room button {font-size:14px;padding:5px}
+ #schedule .lesson h3,.compact #schedule .lesson h3 {font-size:16px}
+ #schedule .room small {font-size:9px}
+ #schedule .lesson-actions {gap:0 7px}
+ #schedule .lesson-actions :is(button,summary) {font-size:12px}
+ #sheetContent {padding:12px}
+ #quickSheet #bellTable table {font-size:13px}
+}
+@media screen and (max-width:380px){
+ .fast-tools svg,.search-tools summary svg {display:none}
+ .fast-tools {gap:10px}
+ .fast-tools button,.search-tools .advanced-search>summary {font-size:12px}
+ #quickSheet #bellTable table {font-size:12px}
+}
+@media print {.lesson-more,.fast-tools,.pause-line,#quickSheet {display:none!important}}
+@media screen {
+ #schedule .lesson-content {position:static;border-left:3px solid var(--accent);padding-left:10px}
+ #schedule .lesson-content:before {display:none}
+ #schedule .lesson-number {position:relative}
+ .compact #schedule .lesson-time,.compact #schedule .lesson.is-current .lesson-time {top:-1px;left:0;white-space:nowrap}
+ .compact #schedule .lesson-number {padding-top:15px}
+}
+@media screen {
+ .workspace .day-row {scroll-margin-top:6px}
+ #schedule .lesson-time {letter-spacing:0;white-space:nowrap}
+ #schedule .lesson-number .current-label {display:none}
+ #schedule .lesson.is-current .lesson-time {font-weight:700;color:var(--green)}
+ #schedule .lesson.is-current .lesson-time:before {content:"● "}
+ #schedule .lesson-more[open] .lesson-actions {flex-wrap:wrap}
+ #schedule .lesson-more[open] .lesson-note[open] {min-width:0}
+ .search-tools .advanced-search[open] {margin-top:0}
+ #schedule .lesson h3 {overflow-wrap:anywhere}
+ #schedule .lesson .room button {min-width:0}
+}
+@media screen and (max-width:700px) {
+ .desk {display:flex;flex-direction:column;align-items:stretch;gap:0}
+ .personal {display:contents}
+ .personal .pulse {margin-top:6px}
+ .personal .calendar-note,.personal .status-row:not(:has(.warning)) {order:2}
+ .personal .status-row:has(.warning) {margin-top:4px}
+ .personal .calendar-note {margin-top:12px}
+ .agenda .summary {padding-bottom:8px}
+ .compact #schedule .lesson {min-height:58px;padding-block:4px}
+ .compact #schedule .lesson-number {font-size:14px;padding-top:13px}
+ .compact #schedule .lesson-number small {font-size:12px}
+ .compact #schedule .lesson-time {font-size:10px}
+ .compact #schedule .lesson-content {padding-left:7px}
+ .compact #schedule .lesson h3 {line-height:1.16}
+}
+@media screen {
+ .agenda #schedule,.workspace .day-row,.agenda .summary {touch-action:pan-y pinch-zoom}
+ #schedule .lesson .room:has([data-room="Спортзал"]) {max-width:32%}
+ #schedule .lesson .room [data-room="Спортзал"] {font-size:12px;padding-inline:4px;white-space:nowrap}
+}
