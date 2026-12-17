@@ -41,6 +41,7 @@ function render(){
  $('title').textContent=$('searchAll').checked?'Вся первая смена':selectedLabel();
  $('remember').textContent=storage.get('myClass')===entity?'★ Мой класс':'☆ Запомнить';
  $('clear').hidden=!criteria.search;
+ const refocusDay=document.activeElement?.dataset.day;
  $('days').innerHTML=S.DAYS.slice(0,6).map((d,i)=>`<button data-day="${i}" class="${day===i&&view==='day'?'active':''}" aria-pressed="${day===i&&view==='day'}"><span>${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]}</span><small>${all.filter(l=>l.day===i).length}</small></button>`).join('');
  document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===view);b.setAttribute('aria-pressed',b.dataset.view===view)});
  const days=view==='week'?[0,1,2,3,4,5]:[day];
@@ -75,6 +76,8 @@ function render(){
   return card(lesson)+`<div class="pause-line">Перемена ${dailyFormat(gap.start)}–${dailyFormat(gap.end)} · ${gap.minutes} мин</div>`;
  }).join(''):empty}</section>`}).join('');
  const u=new URL(location.href);const state={mode,entity,day,view,q:$('search').value,subject:$('subject').value,time:$('atTime').value,all:$('searchAll').checked?'1':'',...Q.params(advanced)};for(const [k,v] of Object.entries(state)){if(v!==''&&v!==false)u.searchParams.set(k,v);else u.searchParams.delete(k)}history.replaceState(null,'',u);storage.set('view',view);
+ if(refocusDay!==undefined)$('days').children[+refocusDay]?.focus({preventScroll:true});
+ window.ScheduleUI?.present({mode,entity,day,view});
  renderStats();tick();if(typeof renderShortcuts==='function')renderShortcuts();if(typeof renderExtras==='function')renderExtras(all);if(typeof renderSearchTools==='function')renderSearchTools();if(typeof renderDaily==='function')renderDaily();if(typeof renderSchool==='function')renderSchool();if(typeof renderUseful==='function')renderUseful();if(typeof renderFeatures==='function')renderFeatures();
 }
 function renderStats(){

@@ -1,0 +1,233 @@
+/* System surfaces and selection indicators */
+@media screen {
+ :root {
+  --spring:cubic-bezier(.2,.85,.26,1.08);
+  --lift:0 1px 2px #10285807,0 5px 22px #233c7409;
+  --glass:color-mix(in srgb,var(--paper) 85%,transparent);
+  --thumb:var(--paper);
+  --rim:#ffffff9c;
+  --wash:#deebff;
+ }
+ :root[data-theme=dark] {
+  --thumb:#505057;
+  --rim:#ffffff16;
+  --wash:#18243d;
+  --lift:0 4px 18px #0002;
+ }
+ html {background:var(--bg);overflow-x:clip}
+ body {
+  background:radial-gradient(ellipse 80% 430px at 25% 0,var(--wash),transparent),var(--bg);
+  -webkit-font-smoothing:antialiased;
+ }
+ main {
+  padding-top:env(safe-area-inset-top);
+  padding-left:max(clamp(12px,4vw,40px),env(safe-area-inset-left));
+  padding-right:max(clamp(12px,4vw,40px),env(safe-area-inset-right));
+ }
+ button,summary,a {touch-action:manipulation}
+ .picker,.workspace .day-row,.day-group:not(:has(.empty)),.drawer,.empty {
+  box-shadow:var(--lift),inset 0 0 0 1px var(--rim)
+ }
+ .picker,.workspace .day-row {border-radius:22px}
+ .header-actions>button,.header-more>summary,.header-menu {
+  background:var(--glass);
+  -webkit-backdrop-filter:blur(18px) saturate(165%);
+  backdrop-filter:blur(18px) saturate(165%);
+  box-shadow:var(--lift),inset 0 0 0 1px var(--rim)
+ }
+ main>header {isolation:isolate;z-index:9}
+ .header-menu {transform-origin:95% 0;border-radius:18px;box-shadow:0 12px 45px #0a1d4626}
+ .header-menu button {border-radius:12px;font-size:15px}
+ #theme svg path+path,:root[data-theme=dark] #theme svg path:first-child {display:none}
+ :root[data-theme=dark] #theme svg path+path {display:block}
+ .picker nav,.view-switch,#days {
+  position:relative;isolation:isolate;gap:0
+ }
+ .picker nav,.view-switch {--pad:3px;--index:0;padding:var(--pad)}
+ .picker nav {--count:3;border-radius:16px}
+ .view-switch {--count:2;display:grid;grid-template-columns:1fr 1fr}
+ .picker nav:has([data-mode=teacher].active),.view-switch:has([data-view=week].active) {--index:1}
+ .picker nav:has([data-mode=room].active) {--index:2}
+ #days {--count:6;--pad:0px}
+ .picker nav::before,.view-switch::before,#days::before,#shortcuts::before {
+  position:absolute;z-index:-1;inset:var(--pad) auto var(--pad) var(--pad);
+  width:calc((100% - 2 * var(--pad)) / var(--count));
+  transform:translateX(calc(100% * var(--index,0)));
+  border-radius:13px;pointer-events:none
+ }
+ @supports selector(:has(*)) {
+  .picker nav::before,.view-switch::before,#days::before {
+   content:"";background:var(--thumb);box-shadow:0 1px 4px #0b142025,0 0 0 .5px #0b14200c
+  }
+  .view-switch::before {border-radius:22px}
+  #days::before {background:var(--solid);box-shadow:0 3px 10px #1265e830;border-radius:16px}
+  #days:not(:has(.active))::before {opacity:0}
+  :root .picker .nav.active,:root .view-switch button.active,#days button.active {
+   background:transparent;box-shadow:none
+  }
+ }
+ #days button {flex:1 1 0;padding-inline:0}
+ .picker nav .nav {flex:1 1 0}
+ .picker .selection {padding-inline:3px}
+ .picker .save {font-weight:550}
+ .pulse {
+  background:
+   radial-gradient(95% 140% at 98% 0%,#579afb 0%,transparent 60%),
+   linear-gradient(128deg,#123da1,#0657d4 65%,#2674f0);
+  box-shadow:0 7px 22px #12388926,inset 0 1px 0 #ffffff4d
+ }
+ .pulse[data-phase=later] {
+  background:radial-gradient(100% 105% at 95% 0%,#9b89ff96,transparent 68%),linear-gradient(120deg,#232766,#493ac3 63%,#6949db)
+ }
+ #live[data-phase=break] {
+  background:radial-gradient(90% 115% at 95% 0%,#49dece70,transparent 60%),linear-gradient(120deg,#034864,#007367)
+ }
+ .pulse:before {
+  inset:auto -20% -135% 13%;height:200%;border-radius:45%;
+  background:linear-gradient(160deg,#b2eaff4a 4%,transparent 42%);transform:rotate(-34deg)
+ }
+ .pulse:after {
+  inset:auto -35% -126% 34%;height:185%;border-radius:43%;
+  background:linear-gradient(130deg,#e0f6ff35,transparent 40%);transform:rotate(-42deg)
+ }
+ #liveState strong {line-height:1.15;letter-spacing:-.035em}
+ #dial {border-radius:50%;background:#07194215}
+ #dial:after {mask:radial-gradient(closest-side,transparent 87%,black 89%)}
+ #phase:before {box-shadow:0 0 0 3px #ffffff17}
+ .pulse #liveNext {font-weight:500}
+ #schedule .lesson-content {border-radius:2px}
+ #schedule .lesson-more>summary {font-size:11px}
+ #schedule .room button {border-radius:14px}
+ #schedule .lesson.is-current {background:color-mix(in srgb,var(--soft) 82%,var(--paper))}
+ #toast {border-radius:24px;font-size:14px;text-align:center}
+ body:has(dialog[open]) {overflow:hidden}
+ #taskSheet .sheet-head,#quickSheet .sheet-head {
+  float:none;display:flex;align-items:center;justify-content:space-between;
+  background:var(--paper);gap:12px
+ }
+ #taskSheet .sheet-head h2 {font-size:20px;margin:0}
+ #taskSheet .sheet-head button,#quickSheet .sheet-head button {
+  color:var(--muted);font-size:24px;line-height:1;flex:none;background:var(--seg)
+ }
+ #taskSheet,#quickSheet {box-shadow:0 24px 90px #030a2833;overscroll-behavior:contain}
+ dialog::backdrop {background:#0b122b55;backdrop-filter:blur(6px)}
+ #pendingList label:has(:checked) {opacity:.65}
+ .drawer>summary {border-radius:16px}
+}
+@media screen and (max-width:700px) {
+ main {padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+ html {scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+ header .brand {gap:8px;letter-spacing:-.5px}
+ .picker {border-radius:21px}
+ .picker #entity {font-weight:700}
+ .view-row .view-switch button {padding-inline:10px;font-size:13px}
+ .workspace .day-row {padding:5px}
+ .personal .pulse {border-radius:22px;margin-top:9px}
+ .pulse #liveNext {min-height:36px}
+ #shortcuts {
+  --pad:5px;--count:4;isolation:isolate;
+  width:min(94%,456px);margin:auto;bottom:calc(8px + env(safe-area-inset-bottom));
+  border-radius:34px;padding:var(--pad);border:1px solid var(--rim);
+  box-shadow:0 7px 28px #101e441f,0 1px 4px #0c1c390d;
+  background:var(--glass);backdrop-filter:blur(24px) saturate(180%);
+  -webkit-backdrop-filter:blur(24px) saturate(180%)
+ }
+ #shortcuts::before {content:"";border-radius:30px;background:color-mix(in srgb,var(--green) 10%,transparent)}
+ #shortcuts #backToDay,#shortcuts button,#shortcuts a {
+  flex:1 1 0;min-width:0;min-height:52px;gap:3px;letter-spacing:-.15px;
+  font-size:clamp(10px,2.75vw,12px);font-weight:550;color:var(--muted)
+ }
+ #shortcuts [aria-current=location],#shortcuts #backToDay[aria-current=location] {color:var(--green)}
+ #shortcuts svg {width:22px;height:22px}
+ #shortcuts #pending:empty {display:none}
+ #shortcuts #pending:not(:empty) {box-shadow:0 0 0 2px var(--paper)}
+ #quickSheet,#taskSheet {
+  width:100%;max-width:100%;margin:auto 0 0;max-height:89vh;max-height:89dvh;
+  border-radius:28px 28px 0 0;padding:0 0 max(16px,env(safe-area-inset-bottom))
+ }
+ #taskSheet .sheet-head,#quickSheet .sheet-head {
+  position:sticky;top:0;z-index:2;touch-action:none;user-select:none;-webkit-user-select:none;
+  padding:20px 18px 10px;border-bottom:1px solid var(--line);cursor:grab
+ }
+ .sheet-head:before {
+  content:"";position:absolute;top:8px;width:38px;height:5px;background:var(--muted);
+  opacity:.36;left:50%;transform:translateX(-50%);border-radius:5px
+ }
+ #pendingList {padding:0 18px}
+ #taskSheet #manageTasks {margin:8px 18px;width:calc(100% - 36px)}
+ #sheetContent {padding:12px 16px 4px}
+ #quickSheet #bellTable :is(td,th) {padding:14px 3px}
+ .room-results .free {border-radius:15px}
+ .room-results button {min-height:62px}
+ input:not([type=checkbox],[type=radio]),textarea,select {font-size:max(16px,1em)}
+}
+@media screen and (max-width:360px) {
+ .view-row .view-switch button {padding-inline:4px;font-size:12px}
+ #quickSheet h2 {font-size:18px}
+ #sheetContent {padding-inline:12px}
+}
+@keyframes surface-in {
+ from {opacity:0;transform:translateY(9px) scale(.985)}
+ to {opacity:1;transform:none}
+}
+@keyframes sheet-in {
+ from {transform:translateY(100%)}
+ to {transform:translateY(0)}
+}
+@keyframes shade-in {from {opacity:0} to {opacity:1}}
+@keyframes menu-in {from {opacity:0;transform:scale(.9) translateY(-5px)} to {opacity:1;transform:none}}
+@keyframes symbol-in {from {opacity:0;transform:scale(.72) rotate(-18deg)} to {opacity:1;transform:none}}
+@media screen and (prefers-reduced-motion:no-preference) {
+ .picker nav::before,.view-switch::before,#days::before,#shortcuts::before {
+  transition:transform .33s var(--spring),opacity .18s
+ }
+ button,summary,a {
+  transition:scale .16s var(--spring),background-color .18s,color .2s,opacity .16s
+ }
+ button:active,summary:active,a:active {scale:.96}
+ button:active {transform:none}
+ #theme svg,.pulse-body,.pulse:before,.drawer>summary:after {transition:transform .3s var(--spring)}
+ #theme:active svg {transform:rotate(24deg)}
+ .pulse:has(#liveNext:active):before {transform:rotate(-30deg) translateY(-4%)}
+ .pulse,.picker {animation:surface-in .32s ease-out}
+ .header-more[open] .header-menu {animation:menu-in .2s var(--spring)}
+ .drawer[open]>section,.lesson-more[open] .lesson-actions,.advanced-search[open] .search-row,
+ #sheetContent .room-results,#schedule .lesson-note[open] label {animation:surface-in .21s ease-out}
+ #pendingList label {transition:opacity .2s}
+ #shortcuts [aria-current] svg,#pending:not(:empty) {animation:symbol-in .28s var(--spring)}
+ #quickSheet[open],#taskSheet[open] {animation:surface-in .23s var(--spring)}
+ dialog[open]::backdrop {animation:shade-in .2s ease-out}
+}
+@media screen and (max-width:700px) and (prefers-reduced-motion:no-preference) {
+ #quickSheet[open],#taskSheet[open] {animation:sheet-in .32s cubic-bezier(.2,.8,.24,1)}
+}
+@media (prefers-reduced-motion:reduce) {
+ button:active {transform:none}
+}
+
+@property --progress {
+ syntax:"<percentage>";
+ inherits:true;
+ initial-value:100%;
+}
+@keyframes check-in {
+ 0% {scale:.86}
+ 55% {scale:1.13}
+ 100% {scale:1}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+ #dial {transition:--progress .42s ease-out}
+ #live[data-phase] .pulse-body {transition:opacity .2s}
+ .header-more[open] .header-menu button {animation:surface-in .18s ease-out backwards}
+ .header-more[open] .header-menu button:nth-child(2) {animation-delay:30ms}
+ .header-more[open] .header-menu button:nth-child(3) {animation-delay:55ms}
+ #pendingList input:checked,.bag-entry input:checked {animation:check-in .22s var(--spring)}
+ #theme svg path {transform-origin:center;animation:symbol-in .25s var(--spring)}
+ body,.picker,.workspace .day-row,.day-group,.drawer,.lesson,.lesson-number {
+  transition:background-color .22s ease,color .18s ease,border-color .22s ease
+ }
+}
+@media screen and (prefers-reduced-transparency:reduce) {
+ :root {--glass:var(--paper)}
+ #shortcuts,.header-menu,dialog::backdrop {backdrop-filter:none;-webkit-backdrop-filter:none}
+}
