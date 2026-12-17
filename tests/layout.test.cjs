@@ -8,6 +8,7 @@ const html=read('index.html');
 test('schedule is the primary content, before secondary tools',()=>{
   const schedule=html.indexOf('id="schedule"');
   assert.ok(schedule>=0);
+  assert.ok(html.indexOf('class="quick-actions"')>schedule);
   for(const id of ['dailyPanel','plannerTitle','usefulPanel','schoolPanel','statsTitle','roomsTitle']){
     assert.ok(html.indexOf('id="'+id+'"')>schedule,id);
   }
@@ -32,4 +33,18 @@ test('optional search controls live in one native disclosure',()=>{
  for(const id of ['filterTeacher','searchName','savedSearches','searchAll','atTime'])assert.ok(block.includes('id="'+id+'"'),id);
  assert.ok(block.includes('Фильтры и сохранённые поиски'));
  assert.equal((block.match(/<details\b/g)||[]).length,(block.match(/<\/details>/g)||[]).length);
+});
+
+test('rare actions are inside a native disclosure while theme remains directly available',()=>{
+ const menu=html.match(/<details class="header-more">([\s\S]*?)<\/details>/)?.[1];
+ assert.ok(menu);
+ assert.match(menu,/<summary[^>]*>Ещё<\/summary>/);
+ for(const id of ['share','compact','print'])assert.ok(menu.includes('id="'+id+'"'),id);
+ assert.ok(!menu.includes('id="theme"'));
+});
+
+test('filtered empty results can clear filters without leaving the schedule',()=>{
+ const js=read('app.js');
+ assert.match(js,/<button type="button" class="empty-reset" data-clear-results>Сбросить фильтры<\/button>/);
+ assert.match(js,/hasAttribute\('data-clear-results'\).*\$\('reset'\)\.click\(\)/);
 });

@@ -72,3 +72,111 @@ header{height:auto;min-height:64px;padding:12px 0;border-bottom:1px solid var(--
 /* Native disclosure keeps optional controls out of the primary schedule. */
 .advanced-search{padding:10px 12px;margin:8px 0}.advanced-search>summary,.filter-help>summary,.methodology>summary{cursor:pointer;min-height:44px;padding:12px 0;line-height:20px}.advanced-search>summary{font-weight:600}.advanced-search[open]>summary{border-bottom:1px solid var(--line);margin-bottom:12px}.filter-help,.methodology{border-top:1px solid var(--line);margin-top:10px}.filter-help>summary,.methodology>summary{font-size:12px;color:var(--muted)}.filter-help .saved-search-controls{margin-top:4px}.day-plan{background:transparent;padding:8px 0;border-radius:0;color:var(--muted);gap:10px 16px}.summary{margin-top:0;padding:12px 0}.compact .lesson{min-height:60px;padding-block:8px}.compact header{height:auto;min-height:48px}.compact .workspace{margin-top:8px}
 @media(max-width:760px){.advanced-search{margin:6px 0;padding:2px 10px}.quick-actions button,.quick-actions a{font-size:11px}.day-plan{gap:6px 12px}.summary{padding:9px 0}.compact .sidebar nav[aria-label="Режим расписания"]{margin-top:0}}
+
+/* Schedule refresh: native controls, quieter surfaces, readable lesson rows. */
+:root{--bg:#f5f5f7;--paper:#fff;--ink:#1d1d1f;--muted:#595960;--line:#dedee3;--green:#005bb8;--soft:#e6f1fc;--shadow:0 8px 28px #15151a13;--solid:#0066cc;--on-solid:#fff;--seg:#e9e9ee;--warn:#795015}
+:root[data-theme=dark]{--bg:#161617;--paper:#222224;--ink:#f5f5f7;--muted:#b9b9c1;--line:#414147;--green:#8fc7ff;--soft:#1d3550;--shadow:0 8px 28px #0005;--solid:#429cf4;--on-solid:#101827;--seg:#313136;--warn:#ffd089}
+@media screen{
+ body{font-size:15px}
+ :focus-visible{outline:3px solid var(--green);outline-offset:3px}
+ input:focus-visible,textarea:focus-visible{outline:2px solid var(--green)!important;outline-offset:2px}
+ button,select{min-height:44px}
+ .sidebar{padding-top:22px}
+ .brand{letter-spacing:-.3px}
+ .brand img{width:42px;height:42px}
+ .sidebar .nav{border-radius:12px}
+ main{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+ header{position:relative;min-height:67px}
+ .page-title{font-size:24px;letter-spacing:-.55px}
+ .header-actions{gap:7px;align-items:center}
+ .header-actions>button,.header-more>summary{min-height:44px;min-width:44px;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 13px;font-weight:650}
+ .header-more{position:relative;z-index:6}
+ .header-more>summary{display:flex;align-items:center;justify-content:center;list-style:none;cursor:pointer}
+ .header-more>summary::-webkit-details-marker{display:none}
+ .header-more[open]>summary{background:var(--soft);color:var(--green)}
+ .header-menu{position:absolute;right:0;top:calc(100% + 7px);width:190px;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:5px;display:grid;gap:3px}
+ .header-menu button{min-height:44px;text-align:left;border:0;padding:8px 12px}
+ .header-menu button:hover,.header-menu button:focus-visible{background:var(--soft)}
+ .header-menu button span{display:inline!important;font-size:13px}
+ .quick-actions{position:static;max-height:none;overflow:visible;gap:5px;padding:3px 0;margin:7px 0}
+ .quick-actions button,.quick-actions a{min-height:44px;border:0;color:var(--green);font-weight:650;padding:7px 9px}
+ .workspace{margin-top:11px}
+ .title-row h2{font-size:clamp(26px,4vw,42px);letter-spacing:-.035em;margin:4px 0;overflow-wrap:anywhere}
+ .title-row>div:first-child{min-width:0}
+ .view-switch,.sidebar nav[aria-label="Режим расписания"]{background:var(--seg);padding:3px;gap:3px;border-radius:12px}
+ .view-switch button{min-height:44px;border-radius:9px;font-size:13px;padding-inline:12px}
+ .view-switch .active,.sidebar nav .nav.active{background:var(--paper);color:var(--ink);box-shadow:0 1px 4px #0002}
+ .day-row>button{font-size:13px;min-height:44px;border-radius:11px;color:var(--green);font-weight:650}
+ .day-row>button:hover{background:var(--soft)}
+ #today{text-decoration:none}
+ .days button{border-radius:11px;font-size:14px;min-height:44px}
+ .days .active,.tool-panel [aria-pressed=true],.daily-tabs [aria-pressed=true],.school-tabs [aria-pressed=true],.useful-tabs [aria-pressed=true],.compare-tabs [aria-pressed=true]{background:var(--solid);color:var(--on-solid);border-color:var(--solid)}
+ .days .active small{color:inherit;opacity:.9}
+ .search-box,.subject-filter select,.advanced-search{border-radius:12px}
+ .search-box input{font-size:16px;min-height:44px;padding:6px 0}
+ .search-box #clear{min-width:44px;margin-right:-9px}
+ .subject-filter select{height:auto;min-height:44px;font-size:14px}
+ #reset,#refresh{min-height:44px;color:var(--green);font-size:13px;font-weight:650}
+ .status-row{font-size:12px}
+ #status.warning{color:var(--warn)}
+ .day-plan,.summary{font-size:13px}
+ .day-plan:empty,.summary:empty{display:none}
+ .lesson{border:1px solid var(--line);border-radius:16px;padding:13px 16px;gap:12px;align-items:start;min-height:0;margin-bottom:8px;box-shadow:none}
+ .lesson.is-current{outline:2px solid var(--green);outline-offset:-2px;background:var(--soft)}
+ .lesson-number{border-radius:10px;min-width:32px;width:42px;background:var(--bg);color:var(--ink);padding:6px 0;font-size:19px;line-height:1.12}
+ .lesson-number small{font-size:8px}
+ .lesson-time{font-size:13px;font-weight:650;line-height:1.3;font-variant-numeric:tabular-nums}
+ .lesson h3,.week .lesson h3{font-size:17px;line-height:1.27;margin:4px 0 0}
+ .teachers button,.week .teachers button{min-height:44px;font-size:13px;color:var(--muted)}
+ .lesson .room button,.week .room button,.lesson .unknown{min-width:44px;min-height:44px;padding:6px 10px;border-radius:10px;font-size:15px}
+ .room small{font-size:10px}
+ .lesson-note summary{min-height:44px;line-height:1.4;align-content:center}
+ .tool-panel,.live-panel{border-radius:18px;min-width:0}
+ .tool-navigation a,.export-actions button{border-radius:11px;font-size:13px}
+ .empty{border-radius:16px}
+ #schedule{scroll-margin-top:12px}
+}
+@media screen and (max-width:760px){
+ main{padding-inline:14px}
+ .sidebar{padding:11px 14px 8px}
+ .brand img{width:33px;height:33px}
+ .sidebar nav[aria-label="Режим расписания"]{margin-top:8px}
+ .sidebar .nav{min-height:44px;margin:0;padding:4px;gap:4px;font-size:15px;line-height:1.1}
+ .sidebar .nav span{font-size:clamp(10px,3.05vw,13px)}
+ .selection{gap:5px 8px;margin-top:6px}
+ .selection label{font-size:12px}
+ #entity{min-width:0;font-size:16px;padding-block:5px}
+ .save{min-height:44px;font-size:11px}
+ header{padding:5px 0;min-height:54px}
+ .page-title{font-size:21px}
+ .quick-actions{margin:2px 0}
+ .quick-actions button,.quick-actions a{font-size:12px;padding-inline:6px}
+ .workspace .day-row{display:grid;grid-template-columns:44px 1fr 1fr 44px;gap:4px;margin:9px 0}
+ .days{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;min-width:0}
+ .days button{flex-direction:row;gap:2px;padding:5px 0;font-size:12px}
+ .days small{font-size:9px}
+ .day-row>button{padding:4px}
+ .workspace .search-row{margin-top:6px;gap:5px}
+ .search-box{padding:0 9px}
+ .subject-filter select{font-size:16px}
+ .lesson,.week .lesson{padding:10px;gap:8px}
+ .lesson .lesson-number{width:34px}
+ .lesson .room{max-width:min(24%,90px);overflow-wrap:anywhere}
+ .lesson .room button{padding-inline:5px;font-size:13px}
+ .lesson .room small{font-size:9px}
+ .tool-panel{padding:13px}
+}
+@media screen and (max-width:360px){
+ .quick-actions button,.quick-actions a{font-size:11px;padding-inline:4px}
+ .view-switch button{padding-inline:7px}
+ .days button{flex-direction:column}
+ .selection .save{font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:0s!important;animation-duration:0s!important}}
+@media print{.header-more{display:none!important}}
+@media screen{.empty-reset{min-height:44px;padding:7px 15px;border:1px solid var(--line);border-radius:11px;background:var(--soft);color:var(--green);font-weight:650;font-size:14px}.empty p{font-size:14px}.empty h3{font-size:17px}}
+@media screen and (max-width:760px){
+ .days button{gap:4px}
+ .days small{font-variant-numeric:tabular-nums}
+ .quick-actions{margin:10px 0 3px}
+}
