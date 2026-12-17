@@ -21,7 +21,12 @@ function toast(text){$('toast').textContent=text;$('toast').classList.add('show'
 function options(select,items,value,empty){select.innerHTML=(empty?`<option value="">${empty}</option>`:'')+items.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');select.value=items.includes(value)?value:(empty?'':items[0]||'')}
 function populate(){
  const old=entity, vals=mode==='class'?data.classes:[...new Set(data.lessons.flatMap(mode==='teacher'?S.teachers:S.rooms))].sort((a,b)=>a.localeCompare(b,'ru',{numeric:true}));
- options($('entity'),vals,old);entity=$('entity').value;
+ options($('entity'),vals,old);
+ entity=$('entity').value;
+ for(const option of $('entity').options){
+  if(mode==='class')option.textContent=option.value+' класс';
+  if(mode==='room')option.textContent='Кабинет '+option.value;
+ }
  $('entityLabel').textContent={class:'Выберите класс',teacher:'Выберите учителя',room:'Выберите кабинет'}[mode];
  $('remember').hidden=mode!=='class';
  document.querySelectorAll('[data-mode]').forEach(b=>{b.classList.toggle('active',b.dataset.mode===mode);b.setAttribute('aria-pressed',b.dataset.mode===mode)});
@@ -34,7 +39,7 @@ function render(){
  const criteria={mode,entity:$('searchAll').checked?'':entity,search:$('search').value,subject:$('subject').value};
  const all=data.lessons.filter(l=>matchesLesson(l,criteria)&&T.atTime(l,$('atTime').value));
  $('title').textContent=$('searchAll').checked?'Вся первая смена':selectedLabel();
- $('remember').textContent=storage.get('myClass')===entity?'★ Мой класс':'☆ Сделать моим классом';
+ $('remember').textContent=storage.get('myClass')===entity?'★ Мой класс':'☆ Запомнить';
  $('clear').hidden=!criteria.search;
  $('days').innerHTML=S.DAYS.slice(0,6).map((d,i)=>`<button data-day="${i}" class="${day===i&&view==='day'?'active':''}" aria-pressed="${day===i&&view==='day'}"><span>${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]}</span><small>${all.filter(l=>l.day===i).length}</small></button>`).join('');
  document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===view);b.setAttribute('aria-pressed',b.dataset.view===view)});
@@ -93,7 +98,20 @@ async function refresh(){if(refreshing)return;refreshing=true;$('refresh').disab
  catch(e){if(!data){try{const res=await fetch('snapshot.json');if(!res.ok)throw Error();const x=await res.json();accept(x.payload,x.date,'Сохранённая копия — обновление недоступно')}catch{$('schedule').innerHTML='<div class="empty"><h3>Не удалось загрузить расписание</h3><p>Проверьте интернет и нажмите «Обновить» или откройте исходную таблицу.</p></div>';$('status').textContent='Ошибка загрузки'}}else{$('status').textContent=$('status').textContent.replace(/^Из таблицы/,'Копия — обновление недоступно');$('status').classList.add('warning')}}
  finally{refreshing=false;$('refresh').disabled=false;$('refresh').textContent='↻ Обновить'}
 }
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{clearFilters();mode=b.dataset.mode;entity=mode==='class'?(storage.get('myClass')||'5А'):'';$('search').value='';$('subject').value='';if(data)populate()});
+const lastSelection=new Map();
+document.querySelectorAll('[data-mode]').forEach(button=>button.onclick=()=>{
+ if(!data)return;
+ if(mode!==button.dataset.mode){
+  lastSelection.set(mode,entity);
+  clearFilters();
+  mode=button.dataset.mode;
+  entity=lastSelection.get(mode)||(mode==='class'?storage.get('myClass'):'');
+  populate();
+ }
+ const select=$('entity');
+ select.focus({preventScroll:true});
+ try{select.showPicker?.()}catch{/* Native picker may require a direct tap on the select. */}
+});
 $('entity').onchange=()=>{$('searchAll').checked=false;entity=$('entity').value;clearFilters();populate()};
 $('search').oninput=render;$('subject').onchange=render;
 $('clear').onclick=()=>{$('search').value='';render();$('search').focus()};

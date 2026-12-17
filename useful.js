@@ -49,7 +49,7 @@ function renderUsefulChanges(){
 function usefulOpenPlanner(date,filter='open'){
  const cls=$('usefulClass').value;$('taskClass').value=cls;resetTaskForm();plannerSubjects();$('taskAllClasses').checked=false;$('taskFilter').value=filter;
  if(date){$('taskDue').value=date;const lesson=D.lessonsOn(data.lessons.filter(l=>l.class===cls),date,T.holiday)[0];if(lesson)$('taskSubject').value=lesson.subject}
- renderTasks();renderBag();if(date)$('taskText').focus();else $('plannerTitle').scrollIntoView({behavior:'smooth',block:'center'});
+ renderTasks();renderBag();$('plannerTitle').closest('.drawer').open=true;if(date)$('taskText').focus();else $('plannerTitle').scrollIntoView({behavior:'smooth',block:'center'});
 }
 $('usefulPanel').addEventListener('click',async e=>{
  const tab=e.target.closest('[data-useful-tab]');if(tab){usefulTab=tab.dataset.usefulTab;renderUsefulContent();return}
