@@ -3,7 +3,7 @@ function readLocal(key,fallback){try{return JSON.parse(storage.get(key))||fallba
 let favorites=readLocal('favorites',[]);if(!Array.isArray(favorites))favorites=[];
 let notes=readLocal('lessonNotes',{});if(typeof notes!=='object'||Array.isArray(notes))notes={};
 const noteKey=l=>[l.class,l.day,l.number,l.subject].join('|');
-function lessonNote(l){const key=noteKey(l),text=String(notes[key]||'');return `<details class="lesson-note"><summary>${text?'✎ Есть заметка':'＋ Заметка'}</summary><label>Личная заметка · ${esc(l.class)}<textarea maxlength="1000" data-note="${esc(key)}" placeholder="Что взять с собой, задание или напоминание…">${esc(text)}</textarea></label><small>Сохраняется автоматически на этом устройстве</small></details><button class="quick-homework" data-quick-task-class="${esc(l.class)}" data-quick-task-subject="${esc(l.subject)}">＋ Задать ДЗ</button>`}
+function lessonNote(l){const key=noteKey(l),text=String(notes[key]||'');return `<div class="lesson-actions"><details class="lesson-note"><summary>${text?'✎ Есть заметка':'＋ Заметка'}</summary><label>Личная заметка · ${esc(l.class)}<textarea maxlength="1000" data-note="${esc(key)}" placeholder="Что взять с собой, задание или напоминание…">${esc(text)}</textarea></label><small>Сохраняется автоматически на этом устройстве</small></details><button class="quick-homework" data-quick-task-class="${esc(l.class)}" data-quick-task-subject="${esc(l.subject)}">＋ Задать ДЗ</button></div>`}
 function filteredLessons(){return data?data.lessons.filter(l=>matchesLesson(l,{mode,entity:$('searchAll').checked?'':entity,search:$('search').value,subject:$('subject').value})&&T.atTime(l,$('atTime').value)):[]}
 function download(name,text,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type}));a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function csv(rows){return '\uFEFF'+rows.map(row=>row.map(value=>{let t=String(value??'');if(/^[=+@-]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'}).join(';')).join('\r\n')}
@@ -36,7 +36,7 @@ $('searchAll').onchange=()=>{if(data)populate()};
 $('prevDay').onclick=()=>{day=(day+5)%6;view='day';render()};
 $('nextDay').onclick=()=>{day=(day+1)%6;view='day';render()};
 $('tomorrow').onclick=()=>{day=displayDay((T.clock().day+1)%7);view='day';render();if(T.clock().day===5)toast('После субботы показываем понедельник')};
-$('myClass').onclick=()=>{const c=storage.get('myClass');if(c)openEntity('class',c);else toast('Выберите класс и нажмите «Сделать моим классом»')};
+$('myClass').onclick=()=>{const c=storage.get('myClass');if(c)openEntity('class',c);else toast('Выберите класс и нажмите «Запомнить»')};
 $('favorite').onclick=()=>{const i=favorites.findIndex(f=>f.mode===mode&&f.entity===entity);if(i>=0)favorites.splice(i,1);else if(favorites.length<8)favorites.push({mode,entity,label:selectedLabel()});else return toast('Можно сохранить до 8 расписаний');storage.set('favorites',JSON.stringify(favorites));renderExtras()};
 $('favorites').onclick=e=>{const open=e.target.closest('[data-open-favorite]'),remove=e.target.closest('[data-remove-favorite]');if(open){const f=favorites[+open.dataset.openFavorite];if(f)openEntity(f.mode,f.entity)}if(remove){favorites.splice(+remove.dataset.removeFavorite,1);storage.set('favorites',JSON.stringify(favorites));renderExtras()}};
 $('jumpNow').onclick=()=>{clearFilters();day=displayDay(T.clock().day);view='day';render();const target=document.querySelector('.is-current')||$('live');target.scrollIntoView({behavior:'smooth',block:'center'});if(!document.querySelector('.is-current'))toast('Сейчас занятия по выбранному расписанию нет')};
@@ -50,7 +50,7 @@ $('exportCalendar').onclick=()=>{const text=T.calendar(filteredLessons());if(!te
 $('roomDay').innerHTML=S.DAYS.slice(0,6).map((d,i)=>`<option value="${i}">${d}</option>`).join('');$('roomDay').value=displayDay(T.clock().day);
 ['roomDay','roomTime','roomEnd','onlyFree'].forEach(id=>$(id).onchange=renderRooms);
 $('roomResults').onclick=e=>{const b=e.target.closest('[data-find-room]');if(b){openEntity('room',b.dataset.findRoom);day=+$('roomDay').value;if(b.dataset.roomUnknown==='true')$('atTime').value='';else if($('roomEnd').value){$('atTime').value='';advanced.start=$('roomTime').value;advanced.end=$('roomEnd').value;syncAdvancedUI()}else $('atTime').value=$('roomTime').value;view='day';render();$('schedule').scrollIntoView({behavior:'smooth',block:'start'})}};
-document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const editing=e.target.matches('input,textarea,select,[contenteditable]');if(e.key==='/'&&!editing){e.preventDefault();$('search').focus()}if(e.key==='Escape'&&!e.target.matches('textarea')){clearFilters();render();$('search').blur()}});
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const editing=e.target.matches('input,textarea,select,[contenteditable]');if(e.key==='/'&&!editing){e.preventDefault();$('advancedSearch').open=true;$('search').focus()}if(e.key==='Escape'&&!e.target.matches('textarea')){clearFilters();render();$('search').blur()}});
 window.addEventListener('offline',()=>toast('Нет сети — показываем сохранённое расписание'));
 window.addEventListener('online',()=>{toast('Соединение восстановлено');refresh()});
 if(data)render();

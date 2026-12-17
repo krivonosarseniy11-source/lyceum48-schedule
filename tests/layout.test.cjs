@@ -31,7 +31,7 @@ test('optional search controls live in one native disclosure',()=>{
  const end=html.indexOf('class="status-row"',start);
  const block=html.slice(start,end);
  for(const id of ['filterTeacher','searchName','savedSearches','searchAll','atTime'])assert.ok(block.includes('id="'+id+'"'),id);
- assert.ok(block.includes('Фильтры и сохранённые поиски'));
+ assert.ok(block.includes('Поиск и фильтры'));
  assert.equal((block.match(/<details\b/g)||[]).length,(block.match(/<\/details>/g)||[]).length);
 });
 
@@ -47,4 +47,11 @@ test('filtered empty results can clear filters without leaving the schedule',()=
  const js=read('app.js');
  assert.match(js,/<button type="button" class="empty-reset" data-clear-results>Сбросить фильтры<\/button>/);
  assert.match(js,/hasAttribute\('data-clear-results'\).*\$\('reset'\)\.click\(\)/);
+});
+
+test('mode and day choices stay visible while exports and tool panels are collapsed',()=>{
+ const picker=html.slice(html.indexOf('class="picker"'),html.indexOf('id="advancedSearch"'));
+ for(const key of ['data-mode="class"','data-mode="teacher"','data-mode="room"','id="entity"','id="days"'])assert.ok(picker.includes(key),key);
+ const drawers=[...html.matchAll(/<details class="drawer"><summary>[^<]+<\/summary>\s*<(?:section|div)[^>]+>/g)];
+ assert.equal(drawers.length,10);
 });

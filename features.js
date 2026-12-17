@@ -8,7 +8,7 @@ function renderFeatures(){
  if(!$('eventDate').value)$('eventDate').value=T.clock().date;
  if(changed)options($('auditClass'),data.classes,$('auditClass').value,'Все классы');
  renderComparisonPresets();if(usefulTab==='events')renderEvents();if(schoolTab==='audit')renderAudit();
- if(comparisonPending){const value=comparisonPending;comparisonPending=null;applyComparison(value);$('schoolTitle').scrollIntoView({behavior:'smooth',block:'start'})}
+ if(comparisonPending){const value=comparisonPending;comparisonPending=null;applyComparison(value);$('schoolTitle').closest('.drawer').open=true;$('schoolTitle').scrollIntoView({behavior:'smooth',block:'start'})}
 }
 function resetEventForm(){editingEvent=null;$('eventTitle').value='';$('eventNotes').value='';$('eventTime').value='';$('eventDuration').value=40;$('eventSave').textContent='＋ Добавить событие';$('eventCancel').hidden=true}
 function selectedEvents(){
