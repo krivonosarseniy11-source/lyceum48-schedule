@@ -37,8 +37,8 @@ function renderRooms(){
  $('roomResults').innerHTML=shown.map(r=>`<button data-find-room="${esc(r.room)}" data-room-unknown="${r.unknown}" class="${r.busy||r.unknown?'busy':'free'}"><strong>${esc(r.room)}</strong><small>${r.busy?'Занят':r.unknown?'Время не уточнено':starts.has(r.room)?'До '+dailyFormat(starts.get(r.room)):'Дальше уроков нет'}</small></button>`).join('')||'<p>По выбранным условиям кабинетов нет.</p>';
 }
 $('searchAll').onchange=()=>{if(data)populate()};
-$('prevDay').onclick=()=>{day=(day+5)%6;view='day';render()};
-$('nextDay').onclick=()=>{day=(day+1)%6;view='day';render()};
+$('prevDay').onclick=()=>{window.ScheduleUI?.direction(-1);day=(day+5)%6;view='day';render()};
+$('nextDay').onclick=()=>{window.ScheduleUI?.direction(1);day=(day+1)%6;view='day';render()};
 $('tomorrow').onclick=()=>{day=displayDay((T.clock().day+1)%7);view='day';render();if(T.clock().day===5)toast('После субботы показываем понедельник')};
 $('myClass').onclick=()=>{const c=storage.get('myClass');if(c)openEntity('class',c);else toast('Выберите класс и нажмите «Запомнить»')};
 $('favorite').onclick=()=>{const i=favorites.findIndex(f=>f.mode===mode&&f.entity===entity);if(i>=0)favorites.splice(i,1);else if(favorites.length<8)favorites.push({mode,entity,label:selectedLabel()});else return toast('Можно сохранить до 8 расписаний');storage.set('favorites',JSON.stringify(favorites));renderExtras()};
@@ -137,9 +137,6 @@ function moveDay(direction){
  const top=$('summary').getBoundingClientRect().top;
  $(direction===1?'nextDay':'prevDay').click();
  if(top<0)document.querySelector('.day-row').scrollIntoView({block:'start',behavior:'instant'});
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  $('schedule').animate?.([{transform:'translateX('+direction*20+'px)',opacity:.55},{transform:'none',opacity:1}],{duration:170,easing:'ease-out'});
- }
 }
 const swipeArea=document.querySelector('.agenda');
 let startTouch=null;
@@ -148,10 +145,23 @@ swipeArea.addEventListener('touchstart',event=>{
  startTouch=event.touches.length===1&&point.clientX>22&&point.clientX<innerWidth-22&&
   !event.target.closest('input,textarea,select,details[open],.quick-actions,.day-plan')?point:null;
 },{passive:true});
-swipeArea.addEventListener('touchcancel',()=>{startTouch=null});
+swipeArea.addEventListener('touchmove',event=>{
+ if(!startTouch||event.touches.length!==1)return;
+ const point=event.touches[0];
+ const dx=point.clientX-startTouch.clientX,dy=point.clientY-startTouch.clientY;
+ if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>10){
+  startTouch=null;
+  window.ScheduleUI?.release();
+ }else if(Math.abs(dx)>10)window.ScheduleUI?.drag(dx);
+},{passive:true});
+swipeArea.addEventListener('touchcancel',()=>{
+ startTouch=null;
+ window.ScheduleUI?.release();
+});
 swipeArea.addEventListener('touchend',event=>{
  const start=startTouch;
  startTouch=null;
+ window.ScheduleUI?.release();
  if(!start||event.touches.length||window.getSelection()?.isCollapsed===false)return;
  const end=event.changedTouches[0],dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;
  if(Math.abs(dx)>=55&&Math.abs(dx)>Math.abs(dy)*1.7)moveDay(dx<0?1:-1);
