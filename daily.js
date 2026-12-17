@@ -1,7 +1,6 @@
 'use strict';
 const D=window.Daily;
 let dailyPeriod='tomorrow',dailyDate='',dailyLessons=[],dailyClassLessons=[],dailyClassName='',nextSubjectLesson=null;
-function dailyFormat(m){return m===null?'Время не указано':String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
 const savedCommute=storage.get('commuteMinutes');
 if(savedCommute!==null&&/^\d+$/.test(savedCommute)&&+savedCommute<=180)$('commuteMinutes').value=savedCommute;
 function renderDaily(){

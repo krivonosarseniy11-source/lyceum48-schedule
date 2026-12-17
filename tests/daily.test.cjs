@@ -13,3 +13,20 @@ test('departure allows zero travel, saves ten-minute buffer and handles a prior 
 test('day copy includes actual date, subjects and rooms but excludes private homework and notes',()=>{
  const text=D.dayText('9Б','2026-11-10',[{...l(1),notes:'Личное',text:'Секрет'}],T.slot);assert.ok(text.startsWith('9Б класс · 10.11.2026'));assert.ok(text.includes('1. 08:00–08:40 · Физика · 10'));assert.ok(!text.includes('Личное'));assert.ok(!text.includes('Секрет'));assert.ok(D.dayText('9Б','2026-11-10',[l(1,9)],T.slot).includes('Время не указано'));
 });
+test('lesson and break countdown are relative to the actual class timetable',()=>{
+ const ls=[l(0,1),l(0,3)];
+ const pulse=at=>D.pulse(T.live(ls,new Date('2026-11-09T'+at+'Z')),ls,T.slot);
+ assert.deepEqual(pulse('05:20:00'),{label:'Идёт 1-й урок',seconds:1200,fraction:0.5});
+ assert.equal(pulse('05:40:00').seconds,null);
+ assert.equal(pulse('06:49:59').seconds,1);
+ assert.equal(pulse('06:50:00').seconds,2400);
+ assert.equal(pulse('07:30:00').label,'Уроки закончились');
+});
+test('holiday, subsequent lesson and unknown lesson times do not imply a running timer',()=>{
+ const ls=[l(0),l(0,10)];
+ const state=T.live(ls,new Date('2026-11-02T05:00:00Z'));
+ assert.equal(D.pulse(state,ls,T.slot).label,'Осенние каникулы');
+ assert.equal(D.pulse(state,ls,T.slot).seconds,null);
+ const late=T.live(ls,new Date('2026-11-09T06:00:00Z'));
+ assert.notEqual(D.pulse(late,ls,T.slot).label,'Уроки закончились');
+});

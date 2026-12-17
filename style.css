@@ -384,3 +384,188 @@ header{height:auto;min-height:64px;padding:12px 0;border-bottom:1px solid var(--
  .picker .nav.active span {font-weight:600}
  .advanced-search[open]:has(.filter-help:not([open]) #filterWarning:not(:empty))+#filterSummary {display:block;color:var(--warn)}
 }
+
+/* Student view */
+@media screen {
+ :root {--bg:#f4f6fb;--green:#075dd7;--solid:#1265e8;--muted:#60697c}
+ body {background:var(--bg);letter-spacing:-.012em}
+ main {max-width:1200px}
+ main>header {height:86px;margin-bottom:14px}
+ header .brand {font-size:20px;gap:12px}
+ header .brand img {width:43px;height:43px}
+ header .brand small {font-size:12px}
+ .desk {display:grid;grid-template-columns:minmax(310px,32%) minmax(0,1fr);gap:clamp(24px,4vw,54px);align-items:start}
+ .personal {position:sticky;top:18px;min-width:0}
+ .picker {padding:10px 10px 6px}
+ .picker .nav {min-height:40px}
+ .picker .nav span {font-size:14px}
+ .picker #entity {font-size:22px}
+ .picker .save {font-size:13px}
+ .pulse {isolation:isolate;position:relative;overflow:hidden;padding:22px;color:white;background:linear-gradient(125deg,#123aa9,#135ed9 65%,#4165ee);box-shadow:0 8px 22px #103ca322;border-radius:24px;margin:16px 0}
+ .pulse:before,.pulse:after {content:"";position:absolute;z-index:-1;inset:auto -24% -84% 5%;height:145%;border-radius:48%;transform:rotate(-26deg);background:linear-gradient(145deg,#8cffff44,transparent 60%);border-top:1px solid #ffffff31}
+ .pulse:after {inset:auto -65% -50% 38%;height:130%;transform:rotate(-40deg);background:linear-gradient(115deg,#bddcff28,transparent)}
+ .pulse[data-phase=later] {background:linear-gradient(128deg,#283080,#5049c9 70%,#7254ec)}
+ .pulse-top,.pulse-body {display:flex;align-items:center;justify-content:space-between;gap:10px}
+ .pulse-top {font-size:13px;font-weight:550}
+ #liveClock {font-variant-numeric:tabular-nums;color:#e5eeff;white-space:nowrap}
+ #phase:before {content:"";display:inline-block;width:7px;height:7px;background:#aeffe1;border-radius:50%;margin:0 7px 1px 0}
+ .pulse-body {min-height:104px;padding:16px 0}
+ #liveState {overflow-wrap:anywhere;min-width:0}
+ #liveState strong {display:block;font-size:25px;letter-spacing:-.032em;line-height:1.12}
+ #liveState span,#liveState small {display:block;font-size:14px;margin-top:7px;color:#edf3ff}
+ #dial {width:76px;aspect-ratio:1;flex:none;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center}
+ #dial:after {content:"";position:absolute;inset:0;background:conic-gradient(white var(--progress),#ffffff30 0);mask:radial-gradient(closest-side,transparent 84%,black 86%);border-radius:50%}
+ #dial b {font-size:26px;line-height:1}
+ #dial small {font-size:12px}
+ #liveNext {color:white;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 0 0;text-align:left;border-top:1px solid #ffffff44;line-height:1.4;font-size:14px;overflow-wrap:anywhere}
+ #liveNext:after {content:'›';font-size:24px;line-height:1}
+ #shortcuts {display:flex;gap:10px}
+ #shortcuts button {flex:1;background:var(--paper);border-radius:16px;min-height:56px;box-shadow:var(--shadow);font-size:14px;font-weight:550;display:flex;align-items:center;justify-content:center;gap:7px}
+ #shortcuts svg {color:var(--green)}
+ #pending:not(:empty) {background:var(--soft);color:var(--green);border-radius:20px;padding:3px 6px;font-size:12px}
+ .calendar-note {color:var(--muted);font-size:12px;line-height:1.45;margin:14px 3px 0}
+ .personal .status-row {flex-wrap:wrap;gap:4px;margin:0 3px}
+ .agenda .workspace {margin:0;display:flex;flex-direction:column}
+ .view-row {margin:0 0 12px}
+ .view-row .view-switch button {font-size:14px}
+ .workspace .day-row {padding:6px}
+ .workspace .days button {font-size:16px}
+ .search-tools {margin:3px 0}
+ .agenda .summary {border:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 14px;padding:4px 0 16px}
+ .summary h2 {font-size:34px;font-weight:700;letter-spacing:-.045em;margin:0}
+ .summary span {font-size:14px;font-weight:500;color:var(--muted)}
+ #schedule.week {grid-template-columns:1fr}
+ .day-group:not(:has(.empty)) {background:var(--paper);border-radius:24px;box-shadow:var(--shadow);padding:0 20px}
+ #schedule .lesson {border-radius:0;box-shadow:none;margin:0;padding:18px 0 6px;gap:20px;border-bottom:1px solid var(--line);align-items:start}
+ #schedule .lesson:last-child {border-bottom:0}
+ #schedule .lesson.is-current {background:var(--soft);outline:0;margin-inline:-20px;padding-inline:20px;border-radius:18px}
+ #schedule .lesson-number {width:65px;font-size:18px;letter-spacing:-.04em;text-align:left;background:none;font-variant-numeric:tabular-nums;padding:2px 0 0}
+ #schedule .lesson-number small {font-size:14px;font-weight:450;color:var(--muted);letter-spacing:0;margin-top:5px}
+ #schedule .lesson-content {position:relative;align-self:start;padding-left:17px}
+ #schedule .lesson-content:before {content:"";position:absolute;left:0;top:2px;width:4px;height:46px;border-radius:8px;background:var(--accent)}
+ #schedule .lesson-time {color:var(--muted);font-size:12px;font-weight:500;line-height:16px;margin:0}
+ #schedule .current-label {background:var(--solid);color:var(--on-solid);font-size:11px;padding:1px 6px;border-radius:8px}
+ #schedule .lesson h3 {font-size:20px;margin:4px 0 0;letter-spacing:-.025em}
+ #schedule .teachers button {font-size:15px;min-height:34px}
+ #schedule .lesson-actions {gap:16px}
+ #schedule .lesson-actions :is(button,summary) {font-size:13px;min-height:36px}
+ #schedule .room {max-width:27%;flex-wrap:wrap;justify-content:end}
+ #schedule .room button {font-size:18px;padding:9px 12px;overflow-wrap:anywhere;max-width:100%}
+ #schedule .day-heading {padding-top:16px}
+ #taskSheet {width:min(440px,94%);border:0;border-radius:24px;padding:22px;background:var(--paper);color:var(--ink);box-shadow:0 20px 80px #0002}
+ #taskSheet::backdrop {background:#0c163d66;backdrop-filter:blur(5px)}
+ #taskSheet form {float:right}
+ #taskSheet form button {width:44px;font-size:22px;border-radius:50%;background:var(--bg)}
+ #taskSheet h2 {margin:10px 0 20px}
+ #pendingList label {display:flex;gap:14px;align-items:start;overflow-wrap:anywhere;padding:16px 0;border-top:1px solid var(--line)}
+ #pendingList input {width:22px;height:22px;flex:none}
+ #pendingList small {display:block;color:var(--muted);margin:5px 0}
+ #pendingList :checked+span {text-decoration:line-through;color:var(--muted)}
+ #manageTasks {background:var(--solid);color:var(--on-solid);border-radius:14px;width:100%;margin-top:12px}
+ #dial[hidden],#liveNext[hidden],#shortcuts[hidden] {display:none}
+}
+@media screen and (max-width:940px) {
+ .desk {display:block}
+ .personal {position:static;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+ .personal>* {min-width:0}
+ .personal .pulse {margin:0;grid-row:1/3;grid-column:2}
+ .personal .calendar-note {margin:0}
+ .agenda {margin-top:10px}
+}
+@media screen and (max-width:700px) {
+ main>header {height:60px;min-height:60px;margin-bottom:4px}
+ header .brand {font-size:17px;gap:6px}
+ header .brand img {width:36px;height:36px}
+ header .brand small {font-size:10px}
+ .personal {display:flex;flex-direction:column;align-items:stretch;gap:8px}
+ .personal .picker {padding:5px}
+ .picker .selection {margin-top:0}
+ .picker .nav {min-height:38px}
+ .personal .pulse {padding:15px 18px;border-radius:20px}
+ .pulse-body {padding:9px 0;min-height:70px}
+ #dial {width:62px}
+ #dial b {font-size:22px}
+ #liveState strong {font-size:21px}
+ #liveNext {min-height:38px;padding-top:7px;font-size:13px}
+ #shortcuts button {min-height:44px}
+ .personal .calendar-note {font-size:11px;margin:0 2px}
+ .personal .status-row {min-height:0}
+ .personal #refresh {min-height:32px}
+ .view-row {margin:0 0 6px}
+ .agenda .summary {padding:0 0 12px}
+ .summary h2 {font-size:26px}
+ .summary span {font-size:13px}
+ .day-group:not(:has(.empty)) {padding:0 12px;border-radius:18px}
+ #schedule .lesson {gap:9px;padding-top:14px}
+ #schedule .lesson.is-current {margin-inline:-12px;padding-inline:12px}
+ #schedule .lesson-number {font-size:15px;width:47px}
+ #schedule .lesson-number small {font-size:12px}
+ #schedule .lesson-content {padding-left:10px}
+ #schedule .lesson-content:before {width:3px}
+ #schedule .lesson h3 {font-size:17px}
+ #schedule .lesson-actions {gap:0 9px}
+ #schedule .lesson-actions :is(button,summary) {font-size:12px}
+ #schedule .room button {font-size:15px;padding:7px}
+ #schedule .teachers button {font-size:13px}
+}
+@media print {.personal,#taskSheet {display:none}}
+@media screen {
+ #shortcuts #backToDay,#shortcuts a {display:none}
+ .pulse-top {flex-wrap:wrap;gap:5px;font-weight:600}
+ #liveClock {font-size:12px;font-weight:450}
+ .compact #schedule .lesson {padding-block:8px}
+ .compact #schedule .lesson-content {display:flex;flex-direction:column}
+ .compact #schedule .lesson h3 {font-size:16px}
+ .compact #schedule .lesson-actions :is(button,summary) {min-height:30px}
+ .compact #schedule .teachers button {min-height:28px}
+ .compact #schedule .lesson-number {font-size:15px}
+ .compact #schedule .lesson-actions {margin-top:-3px}
+ .compact #schedule .lesson-content:before {height:32px}
+ .desk {min-width:0}
+ .agenda {min-width:0}
+}
+@media screen and (max-width:700px) {
+ html {scroll-padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+ main {padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+ #shortcuts {
+  position:fixed;z-index:8;bottom:0;left:0;right:0;gap:0;
+  padding:5px 5px calc(5px + env(safe-area-inset-bottom));
+  background:color-mix(in srgb,var(--paper) 88%,transparent);
+  backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);
+  border-top:1px solid var(--line)
+ }
+ #shortcuts button,#shortcuts #backToDay,#shortcuts a {
+  position:relative;display:flex;align-items:center;justify-content:center;flex:1;flex-direction:column;gap:4px;
+  color:var(--muted);box-shadow:none;background:none;font-size:11px;font-weight:500;min-height:52px;padding:0
+ }
+ #shortcuts svg {color:inherit}
+ #shortcuts #backToDay {color:var(--green)}
+ #pending:not(:empty) {position:absolute;top:0;left:55%;font-size:10px;background:var(--solid);color:var(--on-solid);padding:2px 5px}
+ main #toast,body #toast {bottom:calc(80px + env(safe-area-inset-bottom))}
+ .personal {gap:7px}
+ .personal .calendar-note {font-size:11px;text-align:center}
+ .personal .status-row {margin:-5px 2px 0}
+ .personal #refresh {min-height:30px}
+ .pulse-top {font-size:12px}
+ .agenda {margin-top:4px}
+ .workspace .days button {font-size:14px}
+ .view-row .view-switch button {min-height:36px}
+ .view-row {margin-bottom:4px}
+ .search-tools {margin:0}
+ .agenda .summary {gap:4px 10px}
+ .summary h2 {font-size:24px}
+ .summary span {font-size:12px}
+ .personal .pulse {padding:12px 16px}
+ .pulse-body {padding:7px 0}
+ .personal #liveNext {min-height:34px;font-size:13px}
+ .personal .status-row:not(:has(.warning)) {order:5}
+}
+@media screen and (max-height:680px) {
+ .personal {position:static}
+}
+@media screen {
+ #liveState small {font-size:12px;color:#eef4ff;margin-top:5px}
+ #liveNext:hover {text-decoration:underline}
+ #shortcuts :is(button,a):hover {color:var(--green)}
+ .pulse[data-phase=later] #phase:before {background:#e2dafe}
+}

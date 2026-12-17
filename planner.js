@@ -18,6 +18,7 @@ function plannerClasses(){
 }
 function plannerSubjects(){if(!data)return;options($('taskSubject'),[...new Set(data.lessons.filter(l=>l.class===$('taskClass').value).map(l=>l.subject))].sort((a,b)=>a.localeCompare(b,'ru')),$('taskSubject').value)}
 function renderTasks(){
+ renderShortcuts();
  const today=T.clock().date,tomorrow=new Date(today+'T12:00:00Z');tomorrow.setUTCDate(tomorrow.getUTCDate()+1);
  const scope=homework.filter(t=>$('taskAllClasses').checked||t.class===$('taskClass').value),filter=$('taskFilter').value;
  const shown=scope.filter(t=>filter==='all'||(filter==='done'?t.done:!t.done&&(filter==='open'||filter==='overdue'&&t.due<today||filter==='soon'&&t.due>=today&&t.due<=tomorrow.toISOString().slice(0,10)))).sort((a,b)=>a.due.localeCompare(b.due)||(a.priority==='high'?-1:0)-(b.priority==='high'?-1:0)||a.subject.localeCompare(b.subject,'ru'));
@@ -85,3 +86,47 @@ $('backupImport').onchange=async e=>{
 const originalRenderExtras=renderExtras;
 renderExtras=function(all){originalRenderExtras(all);if(!plannerReady&&data)plannerClasses()};
 if(data)plannerClasses();
+
+// Quick access uses the schedule selection, independent of the planner filters.
+function renderShortcuts(){
+ $('shortcuts').hidden=mode!=='class'||!data;
+ const open=homework.filter(t=>t.class===entity&&!t.done);
+ $('pending').textContent=open.length||'';
+}
+$('assignments').onclick=()=>{
+ const items=homework.filter(t=>t.class===entity&&!t.done).sort((a,b)=>a.due.localeCompare(b.due));
+ $('sheetTitle').textContent='Задания · '+entity;
+ $('pendingList').innerHTML=items.map(t=>`<label>
+  <input type="checkbox" data-finish="${esc(t.id)}">
+  <span><strong>${esc(t.subject)}</strong><small>${t.due<T.clock().date?'Просрочено · ':''}${t.due.split('-').reverse().join('.')}</small>${esc(t.text)}</span>
+ </label>`).join('')||'<p>Нет невыполненных заданий</p>';
+ $('taskSheet').showModal();
+};
+$('pendingList').onchange=e=>{
+ const task=homework.find(t=>t.class===entity&&t.id===e.target.dataset.finish);
+ if(task){task.done=e.target.checked;saveHomework()}
+};
+function openPlannerSection(bag){
+ const date=bag?window.Daily.nextDay(data.lessons.filter(l=>l.class===entity),T.clock().date,T.holiday):'';
+ if(bag&&!date)return toast('В календаре нет следующих учебных дней');
+ const draft=editingTask||$('taskText').value.trim();
+ if(!draft){
+  $('taskClass').value=entity;
+  plannerSubjects();
+  $('taskAllClasses').checked=false;
+  $('taskFilter').value='open';
+  renderTasks();
+ }
+ const panel=$('plannerTitle').closest('.drawer');
+ panel.open=true;
+ const packing=document.querySelector('.packing');
+ if(draft&&$('taskClass').value!==entity){
+  toast('Сначала сохраните задание другого класса');
+  $('taskText').focus();
+  return;
+ }
+ if(bag){$('bagDate').value=date;renderBag();packing.open=true}
+ (bag?packing:panel).scrollIntoView({block:'start'});
+}
+$('manageTasks').onclick=()=>{$('taskSheet').close();openPlannerSection(false)};
+$('packNext').onclick=()=>openPlannerSection(true);

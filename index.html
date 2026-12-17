@@ -1,16 +1,33 @@
 <!doctype html>
 <html lang="ru">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f5f7"><meta name="description" content="Расписание первой смены лицея №48 имени А. В. Суворова. Поиск по классам, предметам, учителям и кабинетам."><title>Расписание · Лицей №48</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="style.css?v=1.9.6"><script defer src="parser.js?v=1.9.0"></script><script defer src="timing.js?v=1.9.0"></script><script defer src="search-core.js?v=1.9.0"></script><script defer src="useful-core.js?v=1.9.0"></script><script defer src="features-core.js?v=1.9.0"></script><script defer src="app.js?v=1.9.6"></script><script defer src="extras.js?v=1.9.6"></script><script defer src="planner-core.js?v=1.9.0"></script><script defer src="planner.js?v=1.9.0"></script><script defer src="search-tools.js?v=1.9.6"></script><script defer src="daily-core.js?v=1.9.0"></script><script defer src="daily.js?v=1.9.6"></script><script defer src="school-core.js?v=1.9.0"></script><script defer src="school.js?v=1.9.0"></script><script defer src="useful.js?v=1.9.6"></script><script defer src="features.js?v=1.9.6"></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f5f7"><meta name="description" content="Расписание первой смены лицея №48 имени А. В. Суворова. Поиск по классам, предметам, учителям и кабинетам."><title>Расписание · Лицей №48</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/logo.png"><link rel="stylesheet" href="style.css?v=2.0.0"><script defer src="parser.js?v=1.9.0"></script><script defer src="timing.js?v=1.9.0"></script><script defer src="search-core.js?v=1.9.0"></script><script defer src="useful-core.js?v=1.9.0"></script><script defer src="features-core.js?v=1.9.0"></script><script defer src="daily-core.js?v=2.0.0"></script><script defer src="app.js?v=2.0.0"></script><script defer src="extras.js?v=1.9.6"></script><script defer src="planner-core.js?v=1.9.0"></script><script defer src="planner.js?v=2.0.0"></script><script defer src="search-tools.js?v=1.9.6"></script><script defer src="daily.js?v=2.0.0"></script><script defer src="school-core.js?v=1.9.0"></script><script defer src="school.js?v=1.9.0"></script><script defer src="useful.js?v=1.9.6"></script><script defer src="features.js?v=1.9.6"></script></head>
 <body>
 <a class="skip" href="#schedule">К расписанию</a>
 <main>
  <header><a class="brand" href="./"><img src="assets/logo.png" alt=""><span>Лицей №48<small>имени А. В. Суворова</small></span></a><h1 class="sr">Расписание</h1><div class="header-actions"><button id="theme" aria-label="Переключить тему" title="Светлая / тёмная тема"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10z"/></svg></button><details class="header-more"><summary>Ещё</summary><div class="header-menu"><button id="share" title="Скопировать ссылку на расписание">↗ <span>Поделиться</span></button><button id="compact" aria-label="Компактный вид" aria-pressed="false">▥ <span>Компактно</span></button><button id="print" title="Распечатать расписание">▤ <span>Печать</span></button></div></details></div></header>
- <section class="workspace" aria-label="Настройки расписания">
+ <div class="desk">
+ <aside class="personal" aria-label="Моё расписание">
  <div class="picker">
  <nav aria-label="Режим расписания"><button class="nav active" data-mode="class"><span>Класс</span></button><button class="nav" data-mode="teacher"><span>Учитель</span></button><button class="nav" data-mode="room"><span>Кабинет</span></button></nav>
  <div class="selection"><label class="sr" id="entityLabel" for="entity">Выберите класс</label><select id="entity"></select><button id="remember" class="save">☆ Сделать моим классом</button></div>
  <div id="favorites" class="favorites" aria-label="Избранные расписания"></div>
  </div>
+ <section id="live" class="pulse" aria-label="Сейчас в лицее">
+  <div class="pulse-top"><span id="phase">По расписанию</span><time id="liveClock"></time></div>
+  <div class="pulse-body"><div id="liveState"></div><div id="dial" hidden><b id="remaining"></b><small id="unit">мин</small></div></div>
+  <button id="liveNext" hidden></button>
+ </section>
+ <nav id="shortcuts" aria-label="Быстрый доступ" hidden>
+  <button id="backToDay"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18M8 15h3"/></svg>Расписание</button>
+  <button id="assignments"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v4H9zM9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M8 14l3 3 5-6"/></svg>Задания <b id="pending"></b></button>
+  <button id="packNext"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5V4a3 2 0 0 1 6 0v1M4 19v-7a8 7 0 0 1 16 0v7q0 3-3 3H7q-3 0-3-3M8 22v-6q0-2 2-2h4q2 0 2 2v6M10 10h4"/></svg>Портфель</button>
+  <a href="#tools"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Сервисы</a>
+ </nav>
+ <p class="calendar-note">2026–2027 · Замены и праздники уточняйте в лицее.</p>
+ <div class="status-row"><span id="status" role="status">Подключение к таблице…</span><button id="refresh">↻ Обновить</button></div>
+ </aside>
+ <div class="agenda">
+ <section class="workspace" aria-label="Настройки расписания">
  <h2 class="sr" id="title">Расписание</h2>
  <div class="view-row"><div class="view-switch" aria-label="Вид расписания"><button data-view="day" class="active" aria-pressed="true">День</button><button data-view="week" aria-pressed="false">Неделя</button></div><button id="today">Сегодня</button><button id="tomorrow">Завтра</button></div>
  <div class="day-row"><div id="days" class="days" aria-label="День недели"></div><button id="prevDay" aria-label="Предыдущий учебный день"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="nextDay" aria-label="Следующий учебный день"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
@@ -25,14 +42,15 @@
  <div class="search-scope"><label><input id="searchAll" type="checkbox"> Искать по всей первой смене</label></div><div class="time-search"><label for="atTime">Уроки в это время</label><input id="atTime" type="time" aria-label="Найти уроки по времени"><button id="nowTime">Сейчас</button><button id="clearTime">Любое время</button><span>МСК</span></div></details>
  
  </details><div id="filterSummary"></div></div>
- <div class="status-row"><span id="status" role="status">Подключение к таблице…</span><button id="refresh">↻ Обновить</button></div>
+
  </section>
  <div id="summary" class="summary"></div><section id="schedule" tabindex="-1" aria-label="Уроки" aria-live="polite"><div class="empty">Загружаем уроки из таблицы…</div></section>
  <div class="quick-actions"><button id="installApp" hidden>↓ Установить приложение</button><button id="myClass">Мой класс</button><button id="favorite">☆ В избранное</button><button id="jumpNow">◎ Текущий урок</button><a href="#tools">Инструменты ↓</a></div>
  <details class="drawer"><summary>Скопировать или скачать расписание</summary><div class="export-actions"><button id="copySchedule">⧉ Копировать текст</button><button id="exportSchedule">↓ Расписание CSV</button><button id="exportCalendar">↓ В календарь · 4 недели</button></div><p class="export-hint">Календарь: разовая копия на 28 дней, без автообновления. Заметки хранятся на этом устройстве.</p>
  </details>
  <div id="dayPlan" class="day-plan"></div>
- <section id="live" class="live-panel" aria-label="Сейчас в лицее"><div><div id="liveClock"></div></div><div id="liveState"></div><div id="liveNext"></div><p>По недельному расписанию и календарю 2026–2027. Оперативные замены и отдельные праздничные дни уточняйте в лицее.</p></section>
+
+ </div></div>
  <h2 id="tools">Инструменты</h2>
  <details class="drawer"><summary>Мой день</summary>
  <section id="dailyPanel" class="tool-panel daily-panel" aria-labelledby="dailyTitle">
@@ -105,6 +123,12 @@
  <details class="drawer"><summary>Найти кабинет</summary>
  <section class="room-finder" aria-labelledby="roomsTitle"><h2 id="roomsTitle">Найти кабинет</h2><div class="room-controls"><label for="roomDay">День</label><select id="roomDay"></select><label for="roomTime">Время</label><input id="roomTime" type="time" value="09:00"><label for="roomEnd">До · необязательно</label><input id="roomEnd" type="time"><button id="roomExport">↓ Кабинеты CSV</button><label><input id="onlyFree" type="checkbox" checked> Только без занятий</label></div><p id="roomsSummary"></p><div id="roomResults" class="room-results"></div><p class="stats-note">Проверяются кабинеты, встречающиеся в таблице, без спортзала. Отсутствие занятия в первой смене не гарантирует свободный доступ: возможны вторая смена и замены.</p></section>
  </details><details class="bells"><summary>Расписание звонков · первая смена</summary><div id="bellTable"></div><p>Понедельник — суббота. По предоставленному фото календаря 2026–2027. 8-й урок: 14:10–14:50, соответствует 2-му уроку второй смены (по вашему уточнению).</p></details>
+ <dialog id="taskSheet" aria-labelledby="sheetTitle">
+ <form method="dialog"><button value="close" aria-label="Закрыть" autofocus>×</button></form>
+ <h2 id="sheetTitle">Задания</h2>
+ <div id="pendingList"></div>
+ <button id="manageTasks">Управлять заданиями</button>
+ </dialog>
  <footer><a class="source" href="https://docs.google.com/spreadsheets/d/1tGzeVcjc4gKja-uegpOFkvOW61I50SP3zPipSCfTxqY/edit" target="_blank" rel="noopener">↗ Открыть исходную таблицу</a><span>Первая смена · 2026 / 2027</span><span>Лицей №48 им. А. В. Суворова</span><span>Звонки — по фото календаря 2026–2027. Изменения уточняйте в лицее.</span></footer>
 </main><div id="toast" role="status"></div>
 </body></html>
