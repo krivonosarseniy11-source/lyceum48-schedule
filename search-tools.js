@@ -8,7 +8,15 @@ function updateFilterCount(){
  const filters=[$('search').value,$('subject').value,$('atTime').value,$('searchAll').checked&&'Вся смена',...Object.values(Q.params(advanced))].filter(Boolean);
  $('advancedCount').textContent=filters.length?'· '+filters.length:'';
  $('reset').hidden=!filters.length;
- $('filterSummary').textContent=[$('search').value,$('subject').value,$('atTime').value,$('searchAll').checked&&'Вся первая смена',$('filterWarning').textContent].filter(Boolean).join(' · ');
+ const {teacher,room,days,first,last,start,end,missing}=advanced;
+ const weekdays=days.map(i=>['Пн','Вт','Ср','Чт','Пт','Сб'][i]).join(', ');
+ const numbers=first&&last?'Уроки '+first+'–'+last:first?'С урока '+first:last?'По урок '+last:'';
+ const interval=start&&end?start+'–'+end:start?'С '+start:end?'До '+end:'';
+ $('filterSummary').textContent=[
+  $('search').value,$('subject').value,$('searchAll').checked&&'Вся первая смена',
+  teacher,room&&'Каб. '+room,weekdays,numbers,interval,$('atTime').value,
+  missing&&$('filterMissing').selectedOptions[0]?.textContent,$('filterWarning').textContent
+ ].filter(Boolean).join(' · ');
 }
 function syncAdvancedUI(){
  for(const [key,id] of Object.entries(advancedInputs)){
@@ -27,6 +35,23 @@ function advancedChanged(){
 for(const id of Object.values(advancedInputs))$(id).addEventListener('change',advancedChanged);
 $('filterDays').onchange=advancedChanged;
 $('clearAdvanced').onclick=()=>{advanced=Q.readParams(new URLSearchParams());syncAdvancedUI();render()};
+function showSearchResults(){
+ $('advancedSearch').open=false;
+ $('schedule').focus({preventScroll:true});
+ $('summary').scrollIntoView({block:'start'});
+}
+$('search').addEventListener('keydown',event=>{
+ if(event.key==='Enter'&&!event.isComposing&&data){
+  event.preventDefault();
+  showSearchResults();
+ }
+});
+$('searchName').addEventListener('keydown',event=>{
+ if(event.key==='Enter'&&!event.isComposing){
+  event.preventDefault();
+  $('saveSearch').click();
+ }
+});
 function renderSavedSearches(){
  $('savedSearches').innerHTML=savedSearches.map((s,i)=>`<div><button data-saved-search="${i}" title="${esc(s.query)}">${esc(s.name)}</button><button data-delete-search="${i}" aria-label="Удалить поиск ${esc(s.name)}">×</button></div>`).join('');
 }
@@ -37,9 +62,17 @@ $('saveSearch').onclick=()=>{
 };
 $('savedSearches').onclick=e=>{
  const remove=e.target.closest('[data-delete-search]');if(remove){persistSearches(savedSearches.filter((_,i)=>i!==+remove.dataset.deleteSearch));return}
- const b=e.target.closest('[data-saved-search]');if(!b||!data)return;const p=new URLSearchParams(savedSearches[+b.dataset.savedSearch].query);
- mode=['class','teacher','room'].includes(p.get('mode'))?p.get('mode'):'class';entity=p.get('entity')||'';day=/^[0-5]$/.test(p.get('day'))?+p.get('day'):0;view=p.get('view')==='week'?'week':'day';advanced=Q.readParams(p);$('search').value=p.get('q')||'';$('atTime').value=T.minute(p.get('time'))!==null?p.get('time'):'';$('searchAll').checked=p.get('all')==='1';$('subject').value='';initialSubject=p.get('subject')||'';syncAdvancedUI();populate();$('title').scrollIntoView({behavior:'smooth',block:'center'});
+ const b=e.target.closest('[data-saved-search]');if(!b||!data)return;restoreScheduleQuery(savedSearches[+b.dataset.savedSearch].query);
+ showSearchResults();
 };
+function restoreScheduleQuery(query){
+ const p=new URLSearchParams(query);
+ mode=['class','teacher','room'].includes(p.get('mode'))?p.get('mode'):'class';entity=p.get('entity')||'';
+ day=/^[0-5]$/.test(p.get('day'))?+p.get('day'):0;
+ view=p.get('view')==='week'?'week':'day';
+ advanced=Q.readParams(p);$('search').value=p.get('q')||'';$('atTime').value=T.minute(p.get('time'))!==null?p.get('time'):'';$('searchAll').checked=p.get('all')==='1';$('subject').value='';
+ initialSubject=p.get('subject')||'';syncAdvancedUI();populate();
+}
 function renderSearchTools(){
  if(!data)return;
  updateFilterCount();

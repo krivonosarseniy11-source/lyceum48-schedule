@@ -231,3 +231,26 @@
  :root {--glass:var(--paper)}
  #shortcuts,.header-menu,dialog::backdrop {backdrop-filter:none;-webkit-backdrop-filter:none}
 }
+
+/* Keep focus targets visible underneath the sheet header and above the dock. */
+@media screen {
+ #taskSheet,#quickSheet {scroll-padding-block:78px 20px}
+ .picker nav button:focus-visible,#shortcuts :focus-visible,#days button:focus-visible {
+  outline:2px solid var(--green);outline-offset:2px
+ }
+ #days .active:focus-visible {outline-color:var(--on-solid);outline-offset:-4px}
+ .sheet-head {cursor:default}
+}
+@media screen and (max-width:700px) {
+ .keyboard-visible #shortcuts {display:none}
+ html.keyboard-visible {scroll-padding-bottom:14px}
+ .picker .nav,.view-row .view-switch button {min-height:42px}
+ .workspace .day-row :is(#prevDay,#nextDay) {min-width:36px;flex-basis:36px}
+ #schedule .lesson-more>summary {width:42px}
+ #schedule .lesson .teachers button {min-height:28px}
+ .agenda :is(#schedule,.day-row,.summary) {touch-action:pan-y pinch-zoom}
+ #quickSheet .sheet-head:active,#taskSheet .sheet-head:active {cursor:grabbing}
+}
+@media screen and (min-width:390px) and (max-width:700px) {
+ .workspace .day-row :is(#prevDay,#nextDay) {min-width:44px;flex-basis:44px}
+}

@@ -1,5 +1,53 @@
 'use strict';
 const P=window.Planner;
+const taskHome=$('taskForm').parentElement;
+const taskAnchor=$('taskForm').nextElementSibling;
+function hasDraft(){return Boolean(editingTask||$('taskText').value.trim())}
+function keepDraft(){
+ if(!hasDraft())return false;
+ $('plannerTitle').closest('.drawer').open=true;
+ $('taskText').focus();
+ toast('Сначала сохраните задание или отмените ввод');
+ return true;
+}
+function restoreTaskForm(){
+ if($('taskEditor').hidden)return;
+ taskHome.insertBefore($('taskForm'),taskAnchor);
+ $('taskEditor').hidden=true;
+ $('pendingList').hidden=$('manageTasks').hidden=$('createTask').hidden=false;
+}
+function quickDue(){
+ const cls=$('taskClass').value;
+ const date=P.nextDate(data.lessons.filter(l=>l.class===cls),$('taskSubject').value,T.clock().date,T.holiday);
+ $('taskDue').value=date;
+ $('draftHint').textContent=date?'Срок выбран по следующему уроку. Можно изменить.':'В календаре нет следующего урока. Выберите срок.';
+}
+function composeTask(cls,subject){
+ const draft=hasDraft();
+ if(!draft){
+  $('taskClass').value=cls;
+  plannerSubjects();
+  if(subject)$('taskSubject').value=subject;
+  quickDue();
+  renderTasks();
+  renderBag();
+ }else $('draftHint').textContent='Продолжите ввод или отмените его, чтобы начать новое задание.';
+ $('sheetTitle').textContent=draft?'Черновик':'Новое задание';
+ $('taskEditor').hidden=false;
+ $('pendingList').hidden=$('manageTasks').hidden=$('createTask').hidden=true;
+ $('taskEditor').append($('taskForm'));
+ $('cancelTask').hidden=false;
+ $('cancelTask').textContent='Отменить ввод';
+ if(!$('taskSheet').open)$('taskSheet').showModal();
+ $('taskSheet').scrollTop=0;
+ if(subject||draft)$('taskText').focus({preventScroll:true});
+ else $('taskSubject').focus({preventScroll:true});
+}
+$('createTask').onclick=()=>composeTask(entity);
+$('taskSubject').onchange=()=>{if(!$('taskEditor').hidden)quickDue()};
+$('taskSheet').addEventListener('close',restoreTaskForm);
+$('taskText').oninput=()=>{$('cancelTask').hidden=!hasDraft()&&$('taskEditor').hidden};
+
 let homework=[];
 try{homework=P.tasks(readLocal('homework',[]))}catch{}
 let editingTask=null,plannerReady=false,lastDeletedTask=null,packingItems={},classEvents=[],comparisonPresets=[];
@@ -25,24 +73,27 @@ function renderTasks(){
  $('taskSummary').textContent=`Осталось: ${scope.filter(t=>!t.done).length} · Просрочено: ${scope.filter(t=>!t.done&&t.due<today).length} · Показано: ${shown.length}`;
  $('taskList').innerHTML=shown.length?shown.map(t=>`<article class="task-item ${t.done?'task-done':''}" data-task-id="${esc(t.id)}"><label class="task-check"><input type="checkbox" data-task-done ${t.done?'checked':''}><span class="sr">Выполнено: ${esc(t.subject)}</span></label><div><strong>${esc(t.subject)} · ${esc(t.class)}</strong><small class="${!t.done&&t.due<today?'overdue':''}">${new Date(t.due+'T12:00:00Z').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}${!t.done&&t.due<today?' · Просрочено':''}${t.priority==='high'?' · Важное':''}</small><p>${esc(t.text)}</p></div><div class="task-actions"><button type="button" data-task-edit>Изменить</button><button type="button" data-task-delete>Удалить</button></div></article>`).join(''):'<p class="tool-empty">В этом списке пока нет заданий.</p>';
 }
-function resetTaskForm(){editingTask=null;$('taskText').value='';$('taskPriority').value='normal';$('saveTask').textContent='＋ Добавить задание';$('cancelTask').hidden=true}
+function resetTaskForm(){editingTask=null;$('cancelTask').textContent='Отменить ввод';$('taskText').value='';$('taskPriority').value='normal';$('saveTask').textContent='＋ Добавить задание';$('cancelTask').hidden=true}
 $('taskForm').onsubmit=e=>{
  e.preventDefault();const text=$('taskText').value.trim();if(!text)return $('taskText').focus();
  if(!P.dateOK($('taskDue').value))return toast('Укажите корректную дату');
  if(!editingTask&&homework.length>=2000)return toast('Сохранено 2000 заданий. Удалите ненужные записи');
  const task={id:editingTask||crypto.randomUUID(),class:$('taskClass').value,subject:$('taskSubject').value,text,due:$('taskDue').value,priority:$('taskPriority').value,done:homework.find(t=>t.id===editingTask)?.done||false};
  try{P.tasks([task])}catch{return toast('Проверьте класс, предмет и текст задания')}
- if(editingTask)homework=homework.map(t=>t.id===editingTask?task:t);else homework.push(task);resetTaskForm();toast(saveHomework()?'Задание сохранено':'Задание доступно в этой вкладке — сохранение не удалось');
+ if(editingTask)homework=homework.map(t=>t.id===editingTask?task:t);else homework.push(task);resetTaskForm();if(!$('taskEditor').hidden)$('taskSheet').close();toast(saveHomework()?'Задание сохранено':'Задание доступно в этой вкладке — сохранение не удалось');
 };
-$('cancelTask').onclick=resetTaskForm;
-$('taskClass').onchange=()=>{resetTaskForm();plannerSubjects();renderTasks();renderBag()};
+$('cancelTask').onclick=()=>{
+ resetTaskForm();
+ if(!$('taskEditor').hidden)$('taskSheet').close();
+};
+$('taskClass').onchange=()=>{plannerSubjects();if(!$('taskEditor').hidden)quickDue();renderTasks();renderBag()};
 $('nextLessonDate').onclick=()=>{if(!data)return;const date=P.nextDate(data.lessons.filter(l=>l.class===$('taskClass').value),$('taskSubject').value,T.clock().date,T.holiday);if(date){$('taskDue').value=date;toast('Срок — ближайший следующий урок по календарю')}else toast('Следующий урок в учебном календаре не найден')};
 ['taskFilter','taskAllClasses'].forEach(id=>$(id).onchange=renderTasks);
 $('taskList').onchange=e=>{if(!e.target.matches('[data-task-done]'))return;const task=homework.find(t=>t.id===e.target.closest('[data-task-id]').dataset.taskId);if(task){task.done=e.target.checked;saveHomework()}};
 $('undoTaskDeletion').onclick=()=>{if(!lastDeletedTask)return;if(homework.length>=2000)return toast('Достигнут лимит 2000 заданий');if(!homework.some(t=>t.id===lastDeletedTask.task.id))homework.splice(Math.min(lastDeletedTask.index,homework.length),0,lastDeletedTask.task);lastDeletedTask=null;$('undoTaskDeletion').hidden=true;saveHomework();toast('Задание восстановлено')};
 $('taskList').onclick=e=>{
  const item=e.target.closest('[data-task-id]');if(!item)return;const task=homework.find(t=>t.id===item.dataset.taskId);if(!task)return;
- if(e.target.closest('[data-task-edit]')){editingTask=task.id;$('taskClass').value=task.class;plannerSubjects();if(!$('taskSubject').querySelector(`option[value="${CSS.escape(task.subject)}"]`)){const option=new Option(task.subject,task.subject);$('taskSubject').add(option)}$('taskSubject').value=task.subject;$('taskDue').value=task.due;$('taskPriority').value=task.priority;$('taskText').value=task.text;$('saveTask').textContent='Сохранить изменения';$('cancelTask').hidden=false;$('taskText').focus()}
+ if(e.target.closest('[data-task-edit]')){if(keepDraft())return;$('cancelTask').textContent='Отменить правку';editingTask=task.id;$('taskClass').value=task.class;plannerSubjects();if(!$('taskSubject').querySelector(`option[value="${CSS.escape(task.subject)}"]`)){const option=new Option(task.subject,task.subject);$('taskSubject').add(option)}$('taskSubject').value=task.subject;$('taskDue').value=task.due;$('taskPriority').value=task.priority;$('taskText').value=task.text;$('saveTask').textContent='Сохранить изменения';$('cancelTask').hidden=false;$('taskText').focus()}
  if(e.target.closest('[data-task-delete]')){lastDeletedTask={task,index:homework.indexOf(task)};$('undoTaskDeletion').hidden=false;homework=homework.filter(t=>t.id!==task.id);if(editingTask===task.id)resetTaskForm();saveHomework();toast('Задание удалено')}
 };
 function renderBag(){
@@ -94,6 +145,8 @@ function renderShortcuts(){
  $('pending').textContent=open.length||'';
 }
 $('assignments').onclick=()=>{
+ restoreTaskForm();
+ $('createTask').textContent=hasDraft()?'Продолжить ввод':'＋ Добавить задание';
  const items=homework.filter(t=>t.class===entity&&!t.done).sort((a,b)=>a.due.localeCompare(b.due));
  $('sheetTitle').textContent='Задания · '+entity;
  $('pendingList').innerHTML=items.map(t=>`<label>
@@ -109,7 +162,7 @@ $('pendingList').onchange=e=>{
 function openPlannerSection(bag){
  const date=bag?window.Daily.nextDay(data.lessons.filter(l=>l.class===entity),T.clock().date,T.holiday):'';
  if(bag&&!date)return toast('В календаре нет следующих учебных дней');
- const draft=editingTask||$('taskText').value.trim();
+ const draft=hasDraft();
  if(!draft){
   $('taskClass').value=entity;
   plannerSubjects();
@@ -125,7 +178,8 @@ function openPlannerSection(bag){
   $('taskText').focus();
   return;
  }
- if(bag){$('bagDate').value=date;renderBag();packing.open=true}
+ if(bag){$('bagDate').value=date;packing.open=true}
+ renderBag();
  (bag?packing:panel).scrollIntoView({block:'start'});
 }
 $('manageTasks').onclick=()=>{$('taskSheet').close();openPlannerSection(false)};
