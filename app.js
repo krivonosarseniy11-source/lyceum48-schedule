@@ -44,9 +44,21 @@ function render(){
  $('days').innerHTML=S.DAYS.slice(0,6).map((d,i)=>`<button data-day="${i}" class="${day===i&&view==='day'?'active':''}" aria-pressed="${day===i&&view==='day'}"><span>${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]}</span><small>${all.filter(l=>l.day===i).length}</small></button>`).join('');
  document.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('active',b.dataset.view===view);b.setAttribute('aria-pressed',b.dataset.view===view)});
  const days=view==='week'?[0,1,2,3,4,5]:[day];
- $('summary').textContent=`${view==='week'?'Вся неделя':S.DAYS[day]} · ${countText(view==='week'?all.length:all.filter(l=>l.day===day).length)}${criteria.search||criteria.subject||$('atTime').value||Q.active(advanced)?` · фильтры${$('atTime').value?' · '+$('atTime').value+' МСК':''}`:''}`;
+ const visible=view==='week'?all:all.filter(l=>l.day===day);
+ const bounds=window.Daily.bounds(visible,T.slot);
+
+ const range=view==='day'&&visible.length&&!bounds.unknown?
+  ' · '+dailyFormat(bounds.start)+'–'+dailyFormat(bounds.end):'';
+ const heading=view==='week'?'Вся неделя':S.DAYS[day];
+ $('summary').innerHTML=`<h2>${heading}</h2><span>${countText(visible.length)}${range}${criteria.search||criteria.subject||$('atTime').value||Q.active(advanced)?' · фильтры':''}</span>`;
  $('schedule').dataset.printTitle=$('title').textContent+' · '+(view==='week'?'Вся неделя':S.DAYS[day]);
- const card=l=>`<article class="lesson" data-lesson-day="${l.day}" data-lesson-number="${l.number}" style="--accent:${color(l.subject)}"><div class="lesson-number">${l.number}<small>УРОК</small></div><div class="lesson-content"><div class="lesson-time">${T.slot(l.number)?.label||'Время не указано'} <span class="current-label">Сейчас идёт</span></div><div class="lesson-tags">${mode!=='class'||$('searchAll').checked?`<button data-class="${esc(l.class)}">${esc(l.class)} класс</button>`:''}${l.teacher.includes('/')||(/\//.test(l.subject))?'<span>По подгруппам</span>':''}</div><h3>${esc(l.subject)}</h3><div class="teachers">${S.teachers(l).map(t=>`<button data-teacher="${esc(t)}">${esc(t)}</button>`).join('<span> / </span>')||'<span>Учитель не указан</span>'}</div>${typeof lessonNote==='function'?lessonNote(l):''}</div><div class="room">${S.rooms(l).map(r=>`<button data-room="${esc(r)}">${r==='Спортзал'?'Спортзал':esc(r)}<small>${r==='Спортзал'?'физкультура':'кабинет'}</small></button>`).join('')||'<span class="unknown">—<small>не указан</small></span>'}</div></article>`;
+ const lessonTimes=number=>{
+  const period=T.slot(number);
+  if(!period)return '—';
+  const [start,end]=period.label.split('–');
+  return `${start}<small><span class="sr">–</span>${end}</small>`;
+ };
+ const card=l=>`<article class="lesson" data-lesson-day="${l.day}" data-lesson-number="${l.number}" style="--accent:${color(l.subject)}"><div class="lesson-number">${lessonTimes(l.number)}</div><div class="lesson-content"><div class="lesson-time">${l.number} урок${T.slot(l.number)?'':' · время не указано'} <span class="current-label">Сейчас идёт</span></div><div class="lesson-tags">${mode!=='class'||$('searchAll').checked?`<button data-class="${esc(l.class)}">${esc(l.class)} класс</button>`:''}${l.teacher.includes('/')||(/\//.test(l.subject))?'<span>По подгруппам</span>':''}</div><h3>${esc(l.subject)}</h3><div class="teachers">${S.teachers(l).map(t=>`<button data-teacher="${esc(t)}">${esc(t)}</button>`).join('<span> / </span>')||'<span>Учитель не указан</span>'}</div>${typeof lessonNote==='function'?lessonNote(l):''}</div><div class="room">${S.rooms(l).map(r=>`<button data-room="${esc(r)}">${r==='Спортзал'?'Спортзал':esc(r)}<small>${r==='Спортзал'?'физкультура':'кабинет'}</small></button>`).join('')||'<span class="unknown">—<small>не указан</small></span>'}</div></article>`;
  $('schedule').className=view==='week'?'week':'';
  const filtered=criteria.search||criteria.subject||$('atTime').value||Q.active(advanced);
  const showWeek=filtered&&view==='day'&&all.length>0;
@@ -58,7 +70,7 @@ function render(){
  </div>`;
  $('schedule').innerHTML=days.map(d=>{const ls=all.filter(l=>l.day===d).sort((a,b)=>a.number-b.number||a.class.localeCompare(b.class,'ru',{numeric:true}));return `<section class="day-group">${view==='week'?`<h3 class="day-heading">${S.DAYS[d]} <span>${ls.length}</span></h3>`:''}${ls.length?ls.map(card).join(''):empty}</section>`}).join('');
  const u=new URL(location.href);const state={mode,entity,day,view,q:$('search').value,subject:$('subject').value,time:$('atTime').value,all:$('searchAll').checked?'1':'',...Q.params(advanced)};for(const [k,v] of Object.entries(state)){if(v!==''&&v!==false)u.searchParams.set(k,v);else u.searchParams.delete(k)}history.replaceState(null,'',u);storage.set('view',view);
- renderStats();tick();if(typeof renderExtras==='function')renderExtras(all);if(typeof renderSearchTools==='function')renderSearchTools();if(typeof renderDaily==='function')renderDaily();if(typeof renderSchool==='function')renderSchool();if(typeof renderUseful==='function')renderUseful();if(typeof renderFeatures==='function')renderFeatures();
+ renderStats();tick();if(typeof renderShortcuts==='function')renderShortcuts();if(typeof renderExtras==='function')renderExtras(all);if(typeof renderSearchTools==='function')renderSearchTools();if(typeof renderDaily==='function')renderDaily();if(typeof renderSchool==='function')renderSchool();if(typeof renderUseful==='function')renderUseful();if(typeof renderFeatures==='function')renderFeatures();
 }
 function renderStats(){
  if(!data)return;
@@ -72,15 +84,61 @@ function renderStats(){
  if(typeof renderLoadChart==='function')renderLoadChart(ls);
  $('statsRows').innerHTML=rows.length?rows.map(g=>`<tr><th scope="row">${esc(g.name)}</th><td>${g.count}</td><td>${g.minutes}${g.unknown?` <small>+ ${g.unknown} без времени</small>`:''}</td><td>${g.days}</td><td>${g.classes}</td></tr>`).join(''):'<tr><td colspan="5">Нет занятий по выбранным условиям.</td></tr>';
 }
+function dailyFormat(m){return m===null?'Время не указано':String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function renderPulse(state,lessons){
+ const {clock:c,current,next,unknown}=state;
+ const info=window.Daily.pulse(state,lessons,T.slot);
+ const when=date=>new Date(date+'T12:00:00Z').toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/Moscow'});
+ const describe=l=>{
+  const room=S.rooms(l).join(' / ');
+  return [mode!=='class'&&l.class+' класс',mode!=='room'&&room&&(/^[0-9]/.test(room)?'Каб. '+room:room)].filter(Boolean).join(' · ');
+ };
+ const focus=current.length?current:next?.lessons||[];
+ const slot=focus.length?T.slot(focus[0].number):null;
+ $('liveClock').textContent=when(c.date)+' · '+c.time+' МСК';
+ $('phase').textContent=info.label;
+ $('live').dataset.phase=current.length?'lesson':next?.date===c.date?'break':'later';
+ const detail=[...new Set(focus.map(describe).filter(Boolean))].join(', ');
+ const subject=[...new Set(focus.map(l=>l.subject))].join(' / ');
+ const timing=current.length?'До '+slot.label.slice(-5):next?(next.date===c.date?'В ':when(next.date)+' · ')+slot.label.slice(0,5):'';
+ const today=window.Daily.bounds(lessons.filter(l=>l.day===c.day),T.slot);
+ const showEnd=mode==='class'&&!today.unknown&&(current.length||next?.date===c.date);
+ const finish=showEnd?'<small>Конец занятий в '+dailyFormat(today.end)+'</small>':'';
+ const html=`<strong>${esc(subject||'Нет уроков в календаре')}</strong><span>${esc([detail,timing].filter(Boolean).join(' · '))}</span>`+
+  (unknown.length?'<small>Есть уроки без времени</small>':finish);
+ if($('liveState').innerHTML!==html)$('liveState').innerHTML=html;
+ $('dial').hidden=info.seconds===null;
+ if(info.seconds!==null){
+  $('remaining').textContent=info.seconds<60?info.seconds:Math.ceil(info.seconds/60);
+  $('unit').textContent=info.seconds<60?'сек':'мин';
+  $('dial').style.setProperty('--progress',info.fraction*100+'%');
+  $('dial').setAttribute('aria-label',current.length?'До звонка':'До урока');
+ }
+ const link=$('liveNext');
+ link.hidden=!next;
+ if(next){
+  const l=next.lessons[0];
+  const sameDay=next.date===c.date;
+  const nextTime=sameDay?T.slot(l.number).label.slice(0,5):when(next.date);
+  const text=current.length?['Далее',nextTime,l.subject,describe(l)].filter(Boolean).join(' · '):
+   sameDay?'Перейти к уроку':'Открыть расписание на '+nextTime;
+  if(link.textContent!==text)link.textContent=text;
+  link.dataset.date=next.date;
+  link.dataset.number=l.number;
+ }
+}
+$('liveNext').onclick=()=>{
+ const {date,number}=$('liveNext').dataset;
+ clearFilters();day=window.Daily.weekday(date);view='day';populate();
+ const target=document.querySelector(`[data-lesson-number="${number}"]`)||$('schedule');
+ target.scrollIntoView({block:'center'});
+ target.animate?.([{opacity:.45},{opacity:1}],{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:380});
+};
 function tick(){
- const c=T.clock();$('liveClock').textContent=new Date().toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',second:'2-digit'})+' МСК';
+ const c=T.clock();
  if(!data)return;
  const ls=data.lessons.filter(l=>S.matches(l,{mode,entity})),state=T.live(ls);
- const names=items=>items.map(l=>`${l.subject}${mode==='class'?'':` · ${l.class}`}${l.room?` · каб. ${l.room}`:''}`).join('; ');
- const label=esc(selectedLabel());
- if(state.current.length){$('liveState').innerHTML=`<small>${label} · ${state.current[0].number} урок сейчас</small><strong>${esc(names(state.current))}</strong><span>${state.current[0].number===8?'До конца занятий':'До перемены'} <b>${T.duration(state.remaining)}</b></span>`;}
- else{$('liveState').innerHTML=`<small>${label}</small><strong>${state.off|| (c.day===6?'Выходной':state.next?.date===c.date?(c.seconds<8*3600?'До начала занятий':'Сейчас урока нет'):'На сегодня уроков со временем нет')}</strong><span>${state.unknown.length?'Есть занятия без указанного времени — проверьте расписание.':''}</span>`;}
- $('liveNext').innerHTML=state.next?`<small>Следующий урок · ${new Date(state.next.date+'T12:00:00Z').toLocaleDateString('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'short'})} · ${T.slot(state.next.lessons[0].number).label}</small><strong>${esc(names(state.next.lessons))}</strong><span>До урока <b>${T.duration(state.next.seconds)}</b></span>`:'<small>Следующий урок</small><strong>Не найден в календаре 2026–2027</strong>';
+ renderPulse(state,ls);
  document.querySelectorAll('[data-lesson-day]').forEach(el=>{const s=T.slot(+el.dataset.lessonNumber);el.classList.toggle('is-current',!state.off&&+el.dataset.lessonDay===c.day&&!!s&&c.seconds>=s.start*60&&c.seconds<s.end*60)});
 }
 function color(s){if(/математ|геометр|физик/i.test(s))return '#d5a744';if(/русск|литерат/i.test(s))return '#8089bf';if(/физическ.*культур/i.test(s))return '#64a88a';if(/англий/i.test(s))return '#d68d76';return '#8eaeaf'}
@@ -124,6 +182,7 @@ $('bellTable').innerHTML='<table><thead><tr><th>Урок</th><th>Начало</t
 setInterval(tick,1000);tick();
 $('days').onclick=e=>{const b=e.target.closest('[data-day]');if(b){day=+b.dataset.day;view='day';render()}};
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;render()});
+$('backToDay').onclick=()=>window.scrollTo({top:0});
 $('today').onclick=()=>{day=displayDay((schoolDay()+6)%7);view='day';render()};
 $('remember').onclick=()=>{storage.set('myClass',entity);render();toast(`${entity} — ваш класс на этом устройстве`)};
 $('schedule').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-show-week')){view='week';render();$('schedule').focus();return}if(b.hasAttribute('data-clear-results')){$('reset').click();$('schedule').focus({preventScroll:true});return}if(b.dataset.class){mode='class';entity=b.dataset.class}else if(b.dataset.teacher){mode='teacher';entity=b.dataset.teacher}else if(b.dataset.room){mode='room';entity=b.dataset.room}else return;clearFilters();populate()};
